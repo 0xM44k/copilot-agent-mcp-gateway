@@ -1,0 +1,589 @@
+-- Cloud Connector Database Schema
+-- MariaDB Database for Authentication and Authorization
+
+CREATE DATABASE IF NOT EXISTS cloud_connector_db;
+USE cloud_connector_db;
+
+-- Users table (synced from Active Directory)
+CREATE TABLE IF NOT EXISTS users (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    username VARCHAR(255) NOT NULL UNIQUE,
+    email VARCHAR(255) NOT NULL UNIQUE,
+    password_hash VARCHAR(255),
+    first_name VARCHAR(100),
+    last_name VARCHAR(100),
+    domain VARCHAR(100) DEFAULT 'blackholeorg.com',
+    mfa_secret VARCHAR(255),
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- Groups/Roles table
+CREATE TABLE IF NOT EXISTS groups (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    group_name VARCHAR(255) NOT NULL UNIQUE,
+    description TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- User-Group relationships
+CREATE TABLE IF NOT EXISTS user_groups (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    group_id INT NOT NULL,
+    assigned_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_user_group (user_id, group_id)
+);
+
+-- Services table
+CREATE TABLE IF NOT EXISTS services (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    service_name VARCHAR(255) NOT NULL UNIQUE,
+    service_type ENUM('REST', 'CLI', 'DATABASE', 'WEB') NOT NULL,
+    endpoint VARCHAR(500),
+    port INT,
+    protocol ENUM('HTTP', 'HTTPS', 'TCP', 'UDP') DEFAULT 'HTTP',
+    is_active BOOLEAN DEFAULT TRUE,
+    description TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Permissions table
+CREATE TABLE IF NOT EXISTS permissions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    permission_name VARCHAR(255) NOT NULL UNIQUE,
+    description TEXT,
+    resource_type ENUM('SERVICE', 'ENDPOINT', 'DATA', 'ADMIN') NOT NULL,
+    resource_path VARCHAR(500),
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Group-Permission relationships
+CREATE TABLE IF NOT EXISTS group_permissions (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    group_id INT NOT NULL,
+    permission_id INT NOT NULL,
+    granted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (group_id) REFERENCES groups(id) ON DELETE CASCADE,
+    FOREIGN KEY (permission_id) REFERENCES permissions(id) ON DELETE CASCADE,
+    UNIQUE KEY unique_group_permission (group_id, permission_id)
+);
+
+-- SSO Tokens table
+CREATE TABLE IF NOT EXISTS sso_tokens (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    token_hash VARCHAR(255) NOT NULL UNIQUE,
+    token_type ENUM('OIDC', 'SAML', 'JWT') DEFAULT 'JWT',
+    expires_at TIMESTAMP NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
+);
+
+-- Audit Log table
+CREATE TABLE IF NOT EXISTS audit_logs (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT,
+    action VARCHAR(255) NOT NULL,
+    resource VARCHAR(500),
+    ip_address VARCHAR(45),
+    user_agent TEXT,
+    success BOOLEAN DEFAULT TRUE,
+    error_message TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL
+);
+
+-- Login Attempts table for security tracking
+CREATE TABLE IF NOT EXISTS login_attempts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(255) NOT NULL,
+    ip_address VARCHAR(45) NOT NULL,
+    user_agent TEXT,
+    success BOOLEAN DEFAULT FALSE,
+    failure_reason VARCHAR(255),
+    attempted_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    user_id INT,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE SET NULL,
+    INDEX idx_login_attempts_email (email),
+    INDEX idx_login_attempts_ip (ip_address),
+    INDEX idx_login_attempts_attempted_at (attempted_at)
+);
+
+-- System Configuration table
+CREATE TABLE IF NOT EXISTS system_config (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    config_key VARCHAR(255) NOT NULL UNIQUE,
+    config_value TEXT,
+    description TEXT,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+-- Insert default data (using INSERT IGNORE to prevent duplicate key errors)
+INSERT IGNORE INTO groups (group_name, description) VALUES
+('admin', 'System administrators with full access'),
+('users', 'Regular users with basic access'),
+('developers', 'Developers with service access'),
+('readonly', 'Read-only access users'),
+('svc_API', 'Access to REST API service'),
+('svc_CMD', 'Access to Command Line service'),
+('svc_DB', 'Access to Database service'),
+('svc_FILE', 'Access to File Storage service'),
+('svc_MSG', 'Access to Message Queue service');
+
+INSERT IGNORE INTO services (service_name, service_type, endpoint, port, protocol, description) VALUES
+('rest_service', 'REST', 'http://rest-service:8010', 8010, 'HTTP', 'REST API service'),
+('cli_service', 'CLI', 'http://cli-service:8030', 8030, 'HTTP', 'Command line interface service'),
+('db_service', 'DATABASE', 'http://db-service:8011', 8011, 'HTTP', 'Database service'),
+('web_dashboard', 'WEB', 'http://cloud-connector:5050', 5050, 'HTTP', 'Main web dashboard');
+
+INSERT IGNORE INTO permissions (permission_name, description, resource_type, resource_path) VALUES
+('access_rest_service', 'Access to REST API service', 'SERVICE', '/api/rest'),
+('access_cli_service', 'Access to CLI service', 'SERVICE', '/api/cli'),
+('access_db_service', 'Access to database service', 'SERVICE', '/api/db'),
+('access_dashboard', 'Access to web dashboard', 'SERVICE', '/dashboard'),
+('access_adfs_idp', 'Access to ADFS/IDP service', 'SERVICE', '/api/adfs'),
+('access_load_balancer', 'Access to Load Balancer service', 'SERVICE', '/api/loadbalancer'),
+('admin_access', 'Full administrative access', 'ADMIN', '/admin'),
+('read_data', 'Read data permissions', 'DATA', '/data/read'),
+('write_data', 'Write data permissions', 'DATA', '/data/write');
+
+-- Assign permissions to groups (using INSERT IGNORE to prevent duplicate key errors)
+INSERT IGNORE INTO group_permissions (group_id, permission_id) VALUES
+(1, 1), (1, 2), (1, 3), (1, 4), (1, 5), (1, 6), (1, 7), (1, 8), (1, 9), -- admin group gets all permissions
+(2, 1), (2, 4), (2, 6), -- users group gets basic permissions
+(3, 1), (3, 2), (3, 3), (3, 4), (3, 6), (3, 7), (3, 8), (3, 9), -- developers group gets service access
+(4, 4), (4, 6); -- readonly group gets read-only permissions
+-- ── blackholeorg.com users ─────────────────────────────────────────────
+-- Password hashes: AdminPass2024! / UserPass2024!
+INSERT IGNORE INTO users (username, email, password_hash, first_name, last_name, domain) VALUES
+('bh_admin',       'admin0781@blackholeorg.com',       '$2b$12$KKJyqsO/uMUN9CTrwStIBufT4R0wJCjlJIFpFEKjwZSNnsGiMWIoG', 'Admin',   'User',    'blackholeorg.com'),
+('james.rose',     'james.rose@blackholeorg.com',      '$2b$12$.ssPuP0OxuycKAOehigNuOQPSI5vaV9amWDUgy85ruomOTs.m9/Hi',  'James',   'Rose',    'blackholeorg.com'),
+('clyde.hull',     'clyde.hull@blackholeorg.com',      '$2b$12$.ssPuP0OxuycKAOehigNuOQPSI5vaV9amWDUgy85ruomOTs.m9/Hi',  'Clyde',   'Hull',    'blackholeorg.com'),
+('sally.howard',   'sally.howard@blackholeorg.com',    '$2b$12$.ssPuP0OxuycKAOehigNuOQPSI5vaV9amWDUgy85ruomOTs.m9/Hi',  'Sally',   'Howard',  'blackholeorg.com'),
+('michael.chen',   'michael.chen@blackholeorg.com',    '$2b$12$.ssPuP0OxuycKAOehigNuOQPSI5vaV9amWDUgy85ruomOTs.m9/Hi',  'Michael', 'Chen',    'blackholeorg.com'),
+('sarah.johnson',  'sarah.johnson@blackholeorg.com',   '$2b$12$.ssPuP0OxuycKAOehigNuOQPSI5vaV9amWDUgy85ruomOTs.m9/Hi',  'Sarah',   'Johnson', 'blackholeorg.com');
+
+-- ── yellowholeorg.com users (SaaSAppX / SaaSAppY data store) ──────────
+-- REST API user accounts for multi-tenant PoC demo.
+-- Gateway Engine authenticates as svcacct_pos@cc.com (service account).
+INSERT IGNORE INTO users (username, email, password_hash, first_name, last_name, domain) VALUES
+('svcacct_pos',    'svcacct_pos@cc.com',    '$2b$12$3o.ct5xvcgWRf3Tm0lbh7elBKPNGFDWTLqlAe/JzFz37.Hshk6yZO', 'SvcAcct', 'PoS_Gateway', 'cc.com'),
+('alice',          'alice@yellowholeorg.com',          '$2b$12$4SehJmzDucuM/cNEuXOAKeIova6PEFViBrSQnL1YJN8zSHdmJpwvW', 'Alice',   'Wong',    'yellowholeorg.com'),
+('admin0781',      'admin0781@yellowholeorg.com',      '$2b$12$GizjKE9u1SOfKontiwRQeOcJZE8bfVjL9lhfbS8EJGQTQ6JFstCt.', 'Admin',   'User',    'yellowholeorg.com'),
+('bob',            'bob@yellowholeorg.com',            '$2b$12$0Qn/CBcQPXqGCfjVU5WrXeImoqFH4N0EGLKH6nm71GN1XHOK2JSZi', 'Bob',     'Smith',   'yellowholeorg.com'),
+('carol',          'carol@yellowholeorg.com',          '$2b$12$5/rS2fh7BK6a/0CkSccGcu2NvCtLe5xkGuuK.zT2yeCiikPoKtyfe', 'Carol',   'Davis',   'yellowholeorg.com'),
+('hfazil',         'hfazil@yellowholeorg.com',         '$2b$12$eOde19MdW3L.V80LqdZSCuH5lsLHFVOja4h82zIg7fZzWsb.plpNS', 'Hfazil',  'M',       'yellowholeorg.com'),
+('hfazil2',        'hfazil2@yellowholeorg.com',        '$2b$12$eOde19MdW3L.V80LqdZSCuH5lsLHFVOja4h82zIg7fZzWsb.plpNS', 'Hfazil',  'M2',      'yellowholeorg.com'),
+('jamesrose',      'jamesrose@yellowholeorg.com',      '$2b$12$wVygYoGp/UufVNfTf/vlPuXElzriGIeRLdIN8.k7g/BnLc.Nxul.S', 'James',   'Rose',    'yellowholeorg.com'),
+('clyde.hill',     'clyde.hill@yellowholeorg.com',     '$2b$12$EM7enojnBEhq0q2YhxH/5uXyFuP/vP0o4o.uZdfd9Hz6VU3ytq.ki', 'Clyde',   'Hill',    'yellowholeorg.com'),
+('testuser_gw',    'testuser_gw@yellowholeorg.com',    '$2b$12$Mt/VN.1LvJuIunUDl8nMkO7CWhXeB7MAa/oK29tUVY.G/OL39GnaS', 'Test',    'GWUser',  'yellowholeorg.com'),
+('api_only_user',  'api_only_user@yellowholeorg.com',  '$2b$12$P9DB4tYkdRMH9Z8zLsWozOrGPvPe4c4YFcKIBxO63ZMtyqP9i4C.O', 'API',     'Only',    'yellowholeorg.com');
+
+-- ── User-group assignments (using email lookups — no hardcoded IDs) ────
+-- blackholeorg users
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='admin0781@blackholeorg.com' AND g.group_name='admin';
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='james.rose@blackholeorg.com' AND g.group_name='users';
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='clyde.hull@blackholeorg.com' AND g.group_name='users';
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='sally.howard@blackholeorg.com' AND g.group_name='developers';
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='michael.chen@blackholeorg.com' AND g.group_name='developers';
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='sarah.johnson@blackholeorg.com' AND g.group_name='admin';
+
+-- yellowholeorg users — svcacct_pos (gateway service account, full access)
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='svcacct_pos@cc.com' AND g.group_name IN ('admin','svc_API','svc_CMD','svc_DB','svc_FILE','svc_MSG');
+-- alice (legacy service account, full access)
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='alice@yellowholeorg.com' AND g.group_name IN ('admin','svc_API','svc_CMD','svc_DB');
+-- admin0781@yellowholeorg
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='admin0781@yellowholeorg.com' AND g.group_name IN ('admin','svc_API','svc_CMD','svc_DB');
+-- bob: API, CMD
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='bob@yellowholeorg.com' AND g.group_name IN ('svc_API','svc_CMD');
+-- carol: API only
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='carol@yellowholeorg.com' AND g.group_name='svc_API';
+-- hfazil: API, CMD, DB
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='hfazil@yellowholeorg.com' AND g.group_name IN ('svc_API','svc_CMD','svc_DB');
+-- hfazil2: API, CMD, DB
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='hfazil2@yellowholeorg.com' AND g.group_name IN ('svc_API','svc_CMD','svc_DB');
+-- jamesrose: API, CMD
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='jamesrose@yellowholeorg.com' AND g.group_name IN ('svc_API','svc_CMD');
+-- clyde.hill: API, DB
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='clyde.hill@yellowholeorg.com' AND g.group_name IN ('svc_API','svc_DB');
+-- testuser_gw: API
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='testuser_gw@yellowholeorg.com' AND g.group_name='svc_API';
+-- api_only_user: API
+INSERT IGNORE INTO user_groups (user_id, group_id)
+  SELECT u.id, g.id FROM users u, groups g WHERE u.email='api_only_user@yellowholeorg.com' AND g.group_name='svc_API';
+
+-- System configuration (using INSERT IGNORE to prevent duplicate key errors)
+INSERT IGNORE INTO system_config (config_key, config_value, description) VALUES
+('sso_token_expiry', '3600', 'SSO token expiry time in seconds'),
+('max_login_attempts', '5', 'Maximum login attempts before lockout'),
+('session_timeout', '1800', 'Session timeout in seconds'),
+('enable_mfa', 'true', 'Enable multi-factor authentication'),
+('adfs_endpoint', 'http://adfs-idp:8000', 'ADFS/IDP service endpoint'),
+('load_balancer_endpoint', 'http://load-balancer:8080', 'Load balancer endpoint');
+
+-- Parts Inventory table (used by REST API service)
+CREATE TABLE IF NOT EXISTS parts_inventory (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    part_number VARCHAR(100) NOT NULL UNIQUE,
+    name VARCHAR(255) NOT NULL,
+    description TEXT,
+    category VARCHAR(100) DEFAULT 'General',
+    quantity INT DEFAULT 0,
+    min_quantity INT DEFAULT 5,
+    unit_price DECIMAL(10,2) DEFAULT 0.00,
+    location VARCHAR(255),
+    supplier VARCHAR(255),
+    status ENUM('In Stock', 'Low Stock', 'Out of Stock', 'Discontinued') DEFAULT 'In Stock',
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_parts_category (category),
+    INDEX idx_parts_status (status),
+    INDEX idx_parts_part_number (part_number)
+);
+
+-- Sample parts inventory data
+INSERT IGNORE INTO parts_inventory (part_number, name, description, category, quantity, min_quantity, unit_price, location, supplier, status) VALUES
+('CC-GW-001', 'Gateway Load Balancer Module', 'Nginx-based LB for CC Gateway Engine', 'Network', 12, 3, 249.99, 'Rack A-1', 'CloudParts Inc', 'In Stock'),
+('CC-DB-001', 'MariaDB Storage Unit', 'Persistent storage for CC database layer', 'Storage', 8, 2, 189.50, 'Rack B-2', 'DataStore Ltd', 'In Stock'),
+('CC-API-001', 'REST API Controller', 'Flask-based API service module', 'Compute', 5, 5, 99.00, 'Rack A-3', 'CloudParts Inc', 'Low Stock'),
+('CC-MSG-001', 'Message Queue Processor', 'FIFO message queue service unit', 'Compute', 15, 4, 75.00, 'Rack C-1', 'MsgTech Corp', 'In Stock'),
+('CC-FILE-001', 'File Storage Node', 'Distributed file storage service', 'Storage', 0, 3, 320.00, 'Rack B-4', 'DataStore Ltd', 'Out of Stock'),
+('CC-CLI-001', 'CmdLine Service Module', 'Docker exec proxy and LDAP tools', 'Compute', 10, 2, 55.00, 'Rack A-2', 'CloudParts Inc', 'In Stock');
+
+-- Parts Orders table (used by Parts Ordering in SaaSAppZ)
+CREATE TABLE IF NOT EXISTS parts_orders (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_number VARCHAR(100) NOT NULL UNIQUE,
+    user_email VARCHAR(255) NOT NULL,
+    user_domain VARCHAR(100) DEFAULT '',
+    total_amount DECIMAL(10,2) DEFAULT 0.00,
+    status ENUM('pending', 'confirmed', 'shipped', 'delivered', 'cancelled') DEFAULT 'pending',
+    notes TEXT,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    INDEX idx_orders_user_email (user_email),
+    INDEX idx_orders_status (status),
+    INDEX idx_orders_created_at (created_at)
+);
+
+-- Order Line Items table
+CREATE TABLE IF NOT EXISTS order_items (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    part_id INT NOT NULL,
+    part_number VARCHAR(100) NOT NULL,
+    part_name VARCHAR(255) NOT NULL,
+    quantity INT DEFAULT 1,
+    unit_price DECIMAL(10,2) DEFAULT 0.00,
+    line_total DECIMAL(10,2) DEFAULT 0.00,
+    FOREIGN KEY (order_id) REFERENCES parts_orders(id) ON DELETE CASCADE,
+    FOREIGN KEY (part_id) REFERENCES parts_inventory(id) ON DELETE CASCADE
+);
+
+-- Create indexes for performance (using IF NOT EXISTS to prevent duplicate key errors)
+CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+CREATE INDEX IF NOT EXISTS idx_users_username ON users(username);
+CREATE INDEX IF NOT EXISTS idx_sso_tokens_user_id ON sso_tokens(user_id);
+CREATE INDEX IF NOT EXISTS idx_sso_tokens_expires_at ON sso_tokens(expires_at);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_user_id ON audit_logs(user_id);
+CREATE INDEX IF NOT EXISTS idx_audit_logs_created_at ON audit_logs(created_at);
+CREATE INDEX IF NOT EXISTS idx_user_groups_user_id ON user_groups(user_id);
+CREATE INDEX IF NOT EXISTS idx_group_permissions_group_id ON group_permissions(group_id);
+CREATE INDEX IF NOT EXISTS idx_login_attempts_user_id ON login_attempts(user_id);
+
+-- ── supplier_change_usecase tables ────────────────────────────────────────────
+-- Used by supplier_change_agent ReAct loop (HITL):
+--   Step 1: get_part (mcp-api)
+--   Step 2: get_qualified_suppliers + get_where_used (mcp-db)
+--   Step 3: risk classification — HIGH if product_count > 2 or cost_delta > 15%
+--   Step 4: HITL gate — james.rose@yellowholeorg.com approves/rejects
+--   Step 5: change_supplier (mcp-api PUT)
+
+-- Suppliers master list
+CREATE TABLE IF NOT EXISTS suppliers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(255) NOT NULL UNIQUE,
+    contact_email VARCHAR(255),
+    country VARCHAR(100),
+    rating DECIMAL(3,1) DEFAULT 0.0,   -- 1.0 to 5.0
+    lead_time_days INT DEFAULT 14,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Part-to-supplier mapping (many-to-many); is_primary marks the current active supplier
+CREATE TABLE IF NOT EXISTS part_suppliers (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    part_id INT NOT NULL,
+    supplier_id INT NOT NULL,
+    unit_price DECIMAL(10,2) NOT NULL,
+    lead_time_days INT DEFAULT 14,
+    is_primary BOOLEAN DEFAULT FALSE,
+    is_qualified BOOLEAN DEFAULT TRUE,
+    FOREIGN KEY (part_id) REFERENCES parts_inventory(id) ON DELETE CASCADE,
+    FOREIGN KEY (supplier_id) REFERENCES suppliers(id) ON DELETE CASCADE,
+    UNIQUE KEY uq_part_supplier (part_id, supplier_id)
+);
+
+-- Products assembled from parts
+CREATE TABLE IF NOT EXISTS products (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_name VARCHAR(255) NOT NULL UNIQUE,
+    description TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Where-used: which products depend on which parts (and how many per unit)
+CREATE TABLE IF NOT EXISTS product_parts (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    product_id INT NOT NULL,
+    part_id INT NOT NULL,
+    qty_per_product INT DEFAULT 1,
+    FOREIGN KEY (product_id) REFERENCES products(id) ON DELETE CASCADE,
+    FOREIGN KEY (part_id) REFERENCES parts_inventory(id) ON DELETE CASCADE,
+    UNIQUE KEY uq_product_part (product_id, part_id)
+);
+
+-- ── Seed: suppliers ───────────────────────────────────────────────────────────
+INSERT IGNORE INTO suppliers (name, contact_email, country, rating, lead_time_days) VALUES
+('CloudParts Inc',  'orders@cloudparts.io',      'USA',     3.5, 14),
+('DataStore Ltd',   'supply@datastore.co.uk',    'UK',      4.2, 10),
+('MsgTech Corp',    'procurement@msgtech.com',   'Germany', 4.0,  7),
+('TechParts Ltd',   'sales@techpartsltd.com',    'Canada',  4.8,  5),
+('NetSys Global',   'orders@netsysglobal.com',   'India',   3.8, 21);
+
+-- ── Seed: part_suppliers ──────────────────────────────────────────────────────
+-- CC-API-001: primary=CloudParts Inc; alternatives=TechParts Ltd, NetSys Global
+--   Risk trigger: 3 products depend on CC-API-001 → HIGH risk for supplier change
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id, 99.00, 14, TRUE,  TRUE  FROM parts_inventory p, suppliers s WHERE p.part_number='CC-API-001' AND s.name='CloudParts Inc';
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id, 87.50,  5, FALSE, TRUE  FROM parts_inventory p, suppliers s WHERE p.part_number='CC-API-001' AND s.name='TechParts Ltd';
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id,105.00, 21, FALSE, TRUE  FROM parts_inventory p, suppliers s WHERE p.part_number='CC-API-001' AND s.name='NetSys Global';
+
+-- CC-GW-001
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id, 249.99, 14, TRUE,  TRUE FROM parts_inventory p, suppliers s WHERE p.part_number='CC-GW-001' AND s.name='CloudParts Inc';
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id, 235.00,  5, FALSE, TRUE FROM parts_inventory p, suppliers s WHERE p.part_number='CC-GW-001' AND s.name='TechParts Ltd';
+
+-- CC-DB-001
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id, 189.50, 10, TRUE,  TRUE FROM parts_inventory p, suppliers s WHERE p.part_number='CC-DB-001' AND s.name='DataStore Ltd';
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id, 195.00, 14, FALSE, TRUE FROM parts_inventory p, suppliers s WHERE p.part_number='CC-DB-001' AND s.name='CloudParts Inc';
+
+-- CC-FILE-001
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id, 320.00, 10, TRUE,  TRUE FROM parts_inventory p, suppliers s WHERE p.part_number='CC-FILE-001' AND s.name='DataStore Ltd';
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id, 298.00, 21, FALSE, TRUE FROM parts_inventory p, suppliers s WHERE p.part_number='CC-FILE-001' AND s.name='NetSys Global';
+
+-- CC-MSG-001
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id,  75.00,  7, TRUE,  TRUE FROM parts_inventory p, suppliers s WHERE p.part_number='CC-MSG-001' AND s.name='MsgTech Corp';
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id,  72.00,  5, FALSE, TRUE FROM parts_inventory p, suppliers s WHERE p.part_number='CC-MSG-001' AND s.name='TechParts Ltd';
+
+-- CC-CLI-001
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id,  55.00, 14, TRUE,  TRUE FROM parts_inventory p, suppliers s WHERE p.part_number='CC-CLI-001' AND s.name='CloudParts Inc';
+INSERT IGNORE INTO part_suppliers (part_id, supplier_id, unit_price, lead_time_days, is_primary, is_qualified)
+SELECT p.id, s.id,  51.00,  5, FALSE, TRUE FROM parts_inventory p, suppliers s WHERE p.part_number='CC-CLI-001' AND s.name='TechParts Ltd';
+
+-- ── Seed: products ────────────────────────────────────────────────────────────
+INSERT IGNORE INTO products (product_name, description) VALUES
+('CC-Gateway-Stack',   'Full gateway stack: LB + API controller + CLI tools'),
+('CC-Data-Platform',   'Data layer: database unit + file storage + API controller'),
+('CC-Messaging-Suite', 'Async messaging: message queue processor + API controller');
+
+-- ── Seed: product_parts (where-used) ─────────────────────────────────────────
+-- CC-API-001 is used in all 3 products → HIGH risk trigger for supplier change
+INSERT IGNORE INTO product_parts (product_id, part_id, qty_per_product)
+SELECT pr.id, p.id, 2 FROM products pr, parts_inventory p WHERE pr.product_name='CC-Gateway-Stack'   AND p.part_number='CC-API-001';
+INSERT IGNORE INTO product_parts (product_id, part_id, qty_per_product)
+SELECT pr.id, p.id, 1 FROM products pr, parts_inventory p WHERE pr.product_name='CC-Gateway-Stack'   AND p.part_number='CC-GW-001';
+INSERT IGNORE INTO product_parts (product_id, part_id, qty_per_product)
+SELECT pr.id, p.id, 1 FROM products pr, parts_inventory p WHERE pr.product_name='CC-Gateway-Stack'   AND p.part_number='CC-CLI-001';
+
+INSERT IGNORE INTO product_parts (product_id, part_id, qty_per_product)
+SELECT pr.id, p.id, 1 FROM products pr, parts_inventory p WHERE pr.product_name='CC-Data-Platform'   AND p.part_number='CC-API-001';
+INSERT IGNORE INTO product_parts (product_id, part_id, qty_per_product)
+SELECT pr.id, p.id, 1 FROM products pr, parts_inventory p WHERE pr.product_name='CC-Data-Platform'   AND p.part_number='CC-DB-001';
+INSERT IGNORE INTO product_parts (product_id, part_id, qty_per_product)
+SELECT pr.id, p.id, 2 FROM products pr, parts_inventory p WHERE pr.product_name='CC-Data-Platform'   AND p.part_number='CC-FILE-001';
+
+INSERT IGNORE INTO product_parts (product_id, part_id, qty_per_product)
+SELECT pr.id, p.id, 1 FROM products pr, parts_inventory p WHERE pr.product_name='CC-Messaging-Suite' AND p.part_number='CC-API-001';
+INSERT IGNORE INTO product_parts (product_id, part_id, qty_per_product)
+SELECT pr.id, p.id, 3 FROM products pr, parts_inventory p WHERE pr.product_name='CC-Messaging-Suite' AND p.part_number='CC-MSG-001';
+
+-- ── UC3 / UC4 schema enrichment ───────────────────────────────────────────────
+-- Adds granular impact fields (UC3) and inventory/reorder tables (UC4).
+-- All ALTERs use IF NOT EXISTS / IGNORE so re-runs are safe.
+
+-- UC3: enrich part_suppliers with certification + MOQ
+ALTER TABLE part_suppliers
+    ADD COLUMN IF NOT EXISTS min_order_qty INT DEFAULT 1,
+    ADD COLUMN IF NOT EXISTS certification_status ENUM('Qualified','Pending','Expired') DEFAULT 'Qualified';
+
+-- UC3: enrich product_parts with per-product impact breakdown
+ALTER TABLE product_parts
+    ADD COLUMN IF NOT EXISTS annual_volume INT DEFAULT 0,
+    ADD COLUMN IF NOT EXISTS lead_time_impact ENUM('None','Low','Medium','High') DEFAULT 'None',
+    ADD COLUMN IF NOT EXISTS quality_impact ENUM('None','Low','Medium','High') DEFAULT 'None',
+    ADD COLUMN IF NOT EXISTS certification_impact ENUM('None','Low','Medium','High') DEFAULT 'None',
+    ADD COLUMN IF NOT EXISTS availability_impact ENUM('None','Low','Medium','High') DEFAULT 'None',
+    ADD COLUMN IF NOT EXISTS cost_delta_pct DECIMAL(5,2) DEFAULT 0.00,
+    ADD COLUMN IF NOT EXISTS risk_score TINYINT DEFAULT 0 COMMENT '0=Low 1=High';
+
+-- UC3: supplier change audit log
+CREATE TABLE IF NOT EXISTS supplier_change_audit (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    part_id INT NOT NULL,
+    part_number VARCHAR(64) NOT NULL,
+    old_supplier VARCHAR(255) NOT NULL,
+    new_supplier VARCHAR(255) NOT NULL,
+    decision_type ENUM('automated','human') DEFAULT 'human',
+    decision_by VARCHAR(255),
+    decision_ref VARCHAR(64),
+    risk_level ENUM('LOW','MEDIUM','HIGH') DEFAULT 'LOW',
+    product_count INT DEFAULT 0,
+    cost_delta_pct DECIMAL(5,2) DEFAULT 0.00,
+    notes TEXT,
+    decided_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    INDEX idx_part_number (part_number),
+    INDEX idx_decided_at (decided_at)
+);
+
+-- UC4: inventory stock levels per part
+CREATE TABLE IF NOT EXISTS pr_inventory (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    part_id INT NOT NULL UNIQUE,
+    part_number VARCHAR(64) NOT NULL,
+    stock_on_hand INT DEFAULT 0,
+    stock_on_order INT DEFAULT 0,
+    reorder_point INT DEFAULT 10,
+    max_stock INT DEFAULT 100,
+    unit_of_measure VARCHAR(8) DEFAULT 'EA',
+    last_updated DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (part_id) REFERENCES parts_inventory(id) ON DELETE CASCADE,
+    INDEX idx_part_number (part_number)
+);
+
+-- UC4: purchase order / reorder log
+CREATE TABLE IF NOT EXISTS pr_reorder_log (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    part_id INT NOT NULL,
+    part_number VARCHAR(64) NOT NULL,
+    supplier_name VARCHAR(255) NOT NULL,
+    order_qty INT NOT NULL,
+    unit_price DECIMAL(10,2) NOT NULL,
+    total_cost DECIMAL(12,2) GENERATED ALWAYS AS (order_qty * unit_price) STORED,
+    lead_time_days INT DEFAULT 14,
+    requested_by VARCHAR(255),
+    status ENUM('Pending','Confirmed','Shipped','Received','Cancelled') DEFAULT 'Pending',
+    po_reference VARCHAR(64),
+    ordered_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+    expected_at DATETIME,
+    INDEX idx_part_number (part_number),
+    INDEX idx_status (status)
+);
+
+-- ── UC3 seed: update CC-API-001 product_parts with impact data ─────────────────
+UPDATE product_parts pp
+    JOIN parts_inventory pi ON pp.part_id = pi.id
+    JOIN products pr ON pp.product_id = pr.id
+SET
+    pp.annual_volume       = 2400,
+    pp.lead_time_impact    = 'High',
+    pp.quality_impact      = 'Medium',
+    pp.certification_impact = 'High',
+    pp.availability_impact = 'High',
+    pp.cost_delta_pct      = -11.62,
+    pp.risk_score          = 1
+WHERE pi.part_number = 'CC-API-001' AND pr.product_name = 'CC-Gateway-Stack';
+
+UPDATE product_parts pp
+    JOIN parts_inventory pi ON pp.part_id = pi.id
+    JOIN products pr ON pp.product_id = pr.id
+SET
+    pp.annual_volume       = 1200,
+    pp.lead_time_impact    = 'High',
+    pp.quality_impact      = 'Low',
+    pp.certification_impact = 'Medium',
+    pp.availability_impact = 'Medium',
+    pp.cost_delta_pct      = -11.62,
+    pp.risk_score          = 1
+WHERE pi.part_number = 'CC-API-001' AND pr.product_name = 'CC-Data-Platform';
+
+UPDATE product_parts pp
+    JOIN parts_inventory pi ON pp.part_id = pi.id
+    JOIN products pr ON pp.product_id = pr.id
+SET
+    pp.annual_volume       = 1800,
+    pp.lead_time_impact    = 'High',
+    pp.quality_impact      = 'Medium',
+    pp.certification_impact = 'High',
+    pp.availability_impact = 'High',
+    pp.cost_delta_pct      = -11.62,
+    pp.risk_score          = 1
+WHERE pi.part_number = 'CC-API-001' AND pr.product_name = 'CC-Messaging-Suite';
+
+-- UC3 seed: update part_suppliers certification for CC-API-001
+UPDATE part_suppliers ps
+    JOIN parts_inventory pi ON ps.part_id = pi.id
+    JOIN suppliers s ON ps.supplier_id = s.id
+SET ps.certification_status = 'Qualified', ps.min_order_qty = 10
+WHERE pi.part_number = 'CC-API-001' AND s.name = 'CloudParts Inc';
+
+UPDATE part_suppliers ps
+    JOIN parts_inventory pi ON ps.part_id = pi.id
+    JOIN suppliers s ON ps.supplier_id = s.id
+SET ps.certification_status = 'Qualified', ps.min_order_qty = 5
+WHERE pi.part_number = 'CC-API-001' AND s.name = 'TechParts Ltd';
+
+UPDATE part_suppliers ps
+    JOIN parts_inventory pi ON ps.part_id = pi.id
+    JOIN suppliers s ON ps.supplier_id = s.id
+SET ps.certification_status = 'Pending', ps.min_order_qty = 25
+WHERE pi.part_number = 'CC-API-001' AND s.name = 'NetSys Global';
+
+-- UC4 seed: inventory levels for all tracked parts
+INSERT IGNORE INTO pr_inventory (part_id, part_number, stock_on_hand, stock_on_order, reorder_point, max_stock)
+SELECT id, part_number, 45, 0, 20, 200 FROM parts_inventory WHERE part_number = 'CC-API-001';
+INSERT IGNORE INTO pr_inventory (part_id, part_number, stock_on_hand, stock_on_order, reorder_point, max_stock)
+SELECT id, part_number, 12, 0, 10, 50  FROM parts_inventory WHERE part_number = 'CC-GW-001';
+INSERT IGNORE INTO pr_inventory (part_id, part_number, stock_on_hand, stock_on_order, reorder_point, max_stock)
+SELECT id, part_number, 8,  20, 15, 80  FROM parts_inventory WHERE part_number = 'CC-DB-001';
+INSERT IGNORE INTO pr_inventory (part_id, part_number, stock_on_hand, stock_on_order, reorder_point, max_stock)
+SELECT id, part_number, 18, 0, 10, 60  FROM parts_inventory WHERE part_number = 'CC-FILE-001';
+INSERT IGNORE INTO pr_inventory (part_id, part_number, stock_on_hand, stock_on_order, reorder_point, max_stock)
+SELECT id, part_number, 30, 0, 25, 150 FROM parts_inventory WHERE part_number = 'CC-MSG-001';
+INSERT IGNORE INTO pr_inventory (part_id, part_number, stock_on_hand, stock_on_order, reorder_point, max_stock)
+SELECT id, part_number, 55, 0, 20, 100 FROM parts_inventory WHERE part_number = 'CC-CLI-001';

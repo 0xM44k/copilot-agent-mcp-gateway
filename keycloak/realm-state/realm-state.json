@@ -1,0 +1,2020 @@
+{
+  "version": 1,
+  "exported_at": "2026-10-19T12:43:43.706126+00:00",
+  "realm": "yellowhole",
+  "public_host": "127.0.0.1",
+  "machine_ip": "127.0.0.1",
+  "realm_settings": {
+    "realm": "yellowhole",
+    "notBefore": 0,
+    "defaultSignatureAlgorithm": "RS256",
+    "revokeRefreshToken": false,
+    "refreshTokenMaxReuse": 0,
+    "accessTokenLifespan": 300,
+    "accessTokenLifespanForImplicitFlow": 900,
+    "ssoSessionIdleTimeout": 1800,
+    "ssoSessionMaxLifespan": 36000,
+    "ssoSessionIdleTimeoutRememberMe": 0,
+    "ssoSessionMaxLifespanRememberMe": 0,
+    "offlineSessionIdleTimeout": 2592000,
+    "offlineSessionMaxLifespanEnabled": false,
+    "offlineSessionMaxLifespan": 5184000,
+    "clientSessionIdleTimeout": 0,
+    "clientSessionMaxLifespan": 0,
+    "clientOfflineSessionIdleTimeout": 0,
+    "clientOfflineSessionMaxLifespan": 0,
+    "accessCodeLifespan": 60,
+    "accessCodeLifespanUserAction": 300,
+    "accessCodeLifespanLogin": 1800,
+    "actionTokenGeneratedByAdminLifespan": 43200,
+    "actionTokenGeneratedByUserLifespan": 300,
+    "oauth2DeviceCodeLifespan": 600,
+    "oauth2DevicePollingInterval": 5,
+    "enabled": true,
+    "sslRequired": "external",
+    "registrationAllowed": false,
+    "registrationEmailAsUsername": false,
+    "rememberMe": false,
+    "verifyEmail": false,
+    "loginWithEmailAllowed": true,
+    "duplicateEmailsAllowed": false,
+    "resetPasswordAllowed": false,
+    "editUsernameAllowed": false,
+    "bruteForceProtected": false,
+    "permanentLockout": false,
+    "maxTemporaryLockouts": 0,
+    "bruteForceStrategy": "MULTIPLE",
+    "maxFailureWaitSeconds": 900,
+    "minimumQuickLoginWaitSeconds": 60,
+    "waitIncrementSeconds": 60,
+    "quickLoginCheckMilliSeconds": 1000,
+    "maxDeltaTimeSeconds": 43200,
+    "failureFactor": 30,
+    "maxSecondaryAuthFailures": 0,
+    "defaultRole": {
+      "name": "default-roles-yellowhole",
+      "description": "${role_default-roles}",
+      "composite": true,
+      "clientRole": false
+    },
+    "requiredCredentials": [
+      "password"
+    ],
+    "otpPolicyType": "totp",
+    "otpPolicyAlgorithm": "HmacSHA1",
+    "otpPolicyInitialCounter": 0,
+    "otpPolicyDigits": 6,
+    "otpPolicyLookAheadWindow": 1,
+    "otpPolicyPeriod": 30,
+    "otpPolicyCodeReusable": false,
+    "otpSupportedApplications": [
+      "totpAppFreeOTPName",
+      "totpAppGoogleName",
+      "totpAppMicrosoftAuthenticatorName"
+    ],
+    "webAuthnPolicyRpEntityName": "keycloak",
+    "webAuthnPolicySignatureAlgorithms": [
+      "ES256",
+      "RS256"
+    ],
+    "webAuthnPolicyRpId": "",
+    "webAuthnPolicyAttestationConveyancePreference": "not specified",
+    "webAuthnPolicyAuthenticatorAttachment": "not specified",
+    "webAuthnPolicyRequireResidentKey": "not specified",
+    "webAuthnPolicyUserVerificationRequirement": "not specified",
+    "webAuthnPolicyCreateTimeout": 0,
+    "webAuthnPolicyAvoidSameAuthenticatorRegister": false,
+    "webAuthnPolicyAcceptableAaguids": [],
+    "webAuthnPolicyExtraOrigins": [],
+    "webAuthnPolicyPasswordlessRpEntityName": "keycloak",
+    "webAuthnPolicyPasswordlessSignatureAlgorithms": [
+      "ES256",
+      "RS256"
+    ],
+    "webAuthnPolicyPasswordlessRpId": "",
+    "webAuthnPolicyPasswordlessAttestationConveyancePreference": "not specified",
+    "webAuthnPolicyPasswordlessAuthenticatorAttachment": "not specified",
+    "webAuthnPolicyPasswordlessRequireResidentKey": "Yes",
+    "webAuthnPolicyPasswordlessUserVerificationRequirement": "required",
+    "webAuthnPolicyPasswordlessCreateTimeout": 0,
+    "webAuthnPolicyPasswordlessAvoidSameAuthenticatorRegister": false,
+    "webAuthnPolicyPasswordlessAcceptableAaguids": [],
+    "webAuthnPolicyPasswordlessExtraOrigins": [],
+    "browserSecurityHeaders": {
+      "contentSecurityPolicyReportOnly": "",
+      "xContentTypeOptions": "nosniff",
+      "referrerPolicy": "no-referrer",
+      "xRobotsTag": "none",
+      "xFrameOptions": "SAMEORIGIN",
+      "contentSecurityPolicy": "frame-src 'self'; frame-ancestors 'self'; object-src 'none';",
+      "strictTransportSecurity": "max-age=31536000; includeSubDomains"
+    },
+    "smtpServer": {},
+    "eventsEnabled": false,
+    "eventsListeners": [
+      "jboss-logging"
+    ],
+    "enabledEventTypes": [],
+    "adminEventsEnabled": false,
+    "adminEventsDetailsEnabled": false,
+    "internationalizationEnabled": false,
+    "browserFlow": "browser",
+    "registrationFlow": "registration",
+    "directGrantFlow": "direct grant",
+    "resetCredentialsFlow": "reset credentials",
+    "clientAuthenticationFlow": "clients",
+    "dockerAuthenticationFlow": "docker auth",
+    "firstBrokerLoginFlow": "first broker login",
+    "attributes": {
+      "cibaBackchannelTokenDeliveryMode": "poll",
+      "cibaAuthRequestedUserHint": "login_hint",
+      "oauth2DevicePollingInterval": "5",
+      "clientOfflineSessionMaxLifespan": "0",
+      "clientSessionIdleTimeout": "0",
+      "clientOfflineSessionIdleTimeout": "0",
+      "cibaInterval": "5",
+      "realmReusableOtpCode": "false",
+      "cibaExpiresIn": "120",
+      "oauth2DeviceCodeLifespan": "600",
+      "parRequestUriLifespan": "60",
+      "clientSessionMaxLifespan": "0",
+      "frontendUrl": "https://localhost:8543",
+      "scimApiEnabled": "false"
+    },
+    "userManagedAccessAllowed": false,
+    "organizationsEnabled": false,
+    "verifiableCredentialsEnabled": false,
+    "adminPermissionsEnabled": false,
+    "scimApiEnabled": false,
+    "clientProfiles": {
+      "profiles": []
+    },
+    "clientPolicies": {
+      "policies": []
+    }
+  },
+  "clients": [
+    {
+      "clientId": "account",
+      "name": "${client_account}",
+      "rootUrl": "${authBaseUrl}",
+      "baseUrl": "/realms/yellowhole/account/",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [
+        "/realms/yellowhole/account/*"
+      ],
+      "webOrigins": [],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": true,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "realm_client": "false",
+        "post.logout.redirect.uris": "+"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": false,
+      "nodeReRegistrationTimeout": 0,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "organization",
+        "microprofile-jwt"
+      ],
+      "access": {
+        "view": true,
+        "configure": true,
+        "manage": true
+      },
+      "protocolMappers": []
+    },
+    {
+      "clientId": "account-console",
+      "name": "${client_account-console}",
+      "rootUrl": "${authBaseUrl}",
+      "baseUrl": "/realms/yellowhole/account/",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [
+        "/realms/yellowhole/account/*"
+      ],
+      "webOrigins": [],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": true,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "realm_client": "false",
+        "post.logout.redirect.uris": "+",
+        "pkce.code.challenge.method": "S256"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": false,
+      "nodeReRegistrationTimeout": 0,
+      "protocolMappers": [
+        {
+          "name": "audience resolve",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-resolve-mapper",
+          "consentRequired": false,
+          "config": {
+            "introspection.token.claim": "true",
+            "access.token.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "organization",
+        "microprofile-jwt"
+      ],
+      "access": {
+        "view": true,
+        "configure": true,
+        "manage": true
+      }
+    },
+    {
+      "clientId": "admin-cli",
+      "name": "${client_admin-cli}",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": false,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "publicClient": true,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "realm_client": "false",
+        "client.use.lightweight.access.token.enabled": "true"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": true,
+      "nodeReRegistrationTimeout": 0,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "organization",
+        "microprofile-jwt"
+      ],
+      "access": {
+        "view": true,
+        "configure": true,
+        "manage": true
+      },
+      "protocolMappers": []
+    },
+    {
+      "clientId": "broker",
+      "name": "${client_broker}",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "notBefore": 0,
+      "bearerOnly": true,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "realm_client": "true"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": false,
+      "nodeReRegistrationTimeout": 0,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "organization",
+        "microprofile-jwt"
+      ],
+      "access": {
+        "view": true,
+        "configure": true,
+        "manage": true
+      },
+      "protocolMappers": []
+    },
+    {
+      "clientId": "cloudconnector-dashboard",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "cc-dashboard-secret",
+      "redirectUris": [
+        "https://127.0.0.1:5090/*",
+        "https://localhost:5090/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "realm_client": "false",
+        "backchannel.logout.session.required": "true",
+        "backchannel.logout.revoke.offline.tokens": "false"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": true,
+      "nodeReRegistrationTimeout": -1,
+      "protocolMappers": [
+        {
+          "name": "mcp-gateway-audience",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-audience-mapper",
+          "consentRequired": false,
+          "config": {
+            "id.token.claim": "false",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true",
+            "included.custom.audience": "mcp://gateway",
+            "userinfo.token.claim": "false"
+          }
+        },
+        {
+          "name": "groups",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "full.path": "false",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "introspection.token.claim": "true",
+            "claim.name": "groups",
+            "userinfo.token.claim": "true",
+            "lightweight.claim": "true"
+          }
+        },
+        {
+          "name": "department",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "introspection.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false",
+            "user.attribute": "department",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "department",
+            "jsonType.label": "String",
+            "lightweight.claim": "true"
+          }
+        },
+        {
+          "name": "title",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "introspection.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "multivalued": "false",
+            "user.attribute": "title",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "title",
+            "jsonType.label": "String",
+            "lightweight.claim": "true"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "organization",
+        "microprofile-jwt"
+      ],
+      "access": {
+        "view": true,
+        "configure": true,
+        "manage": true
+      }
+    },
+    {
+      "clientId": "cloudconnector-saml-sp",
+      "rootUrl": "https://localhost:5090",
+      "adminUrl": "https://localhost:5090/api/saml/acs",
+      "baseUrl": "",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "secret": "W6xCqtID93H6djdWIvSGZT34d9HoUvZDbyHx0fxBXzuDLSvdmPPEGBDi3QacGtaIyo7e3JuCkvBfINe6DlnKf0",
+      "redirectUris": [
+        "https://127.0.0.1:5090/api/saml/acs",
+        "https://localhost:5090/api/saml/acs"
+      ],
+      "webOrigins": [
+        "https://127.0.0.1:5090",
+        "https://localhost:5090"
+      ],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "frontchannelLogout": true,
+      "protocol": "saml",
+      "attributes": {
+        "saml.assertion.signature": "true",
+        "client.secret.creation.time": "1788990527",
+        "saml.force.post.binding": "true",
+        "saml.assertion.consumer.url.post": "https://localhost:5090/api/saml/acs",
+        "saml.server.signature": "true",
+        "realm_client": "false",
+        "saml.artifact.binding.identifier": "hy/V36iGIysJ3ppueWZqZDOZ2z0=",
+        "saml.single.logout.service.url.post": "https://localhost:5090/api/saml/slo",
+        "saml.signature.algorithm": "RSA_SHA256",
+        "saml_force_name_id_format": "false",
+        "saml.client.signature": "false",
+        "saml.authnstatement": "true",
+        "saml_name_id_format": "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified",
+        "saml.allow.ecp.flow": "false",
+        "saml_signature_canonicalization_method": "http://www.w3.org/2001/10/xml-exc-c14n#"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": true,
+      "nodeReRegistrationTimeout": -1,
+      "protocolMappers": [
+        {
+          "name": "groups",
+          "protocol": "saml",
+          "protocolMapper": "saml-group-membership-mapper",
+          "consentRequired": false,
+          "config": {
+            "single": "false",
+            "attribute.nameformat": "Basic",
+            "full.path": "false",
+            "attribute.name": "groups"
+          }
+        },
+        {
+          "name": "email",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "attribute.nameformat": "Basic",
+            "user.attribute": "email",
+            "friendly.name": "email",
+            "attribute.name": "email"
+          }
+        },
+        {
+          "name": "username",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-property-mapper",
+          "consentRequired": false,
+          "config": {
+            "attribute.nameformat": "Basic",
+            "user.attribute": "username",
+            "friendly.name": "username",
+            "attribute.name": "username"
+          }
+        },
+        {
+          "name": "displayName",
+          "protocol": "saml",
+          "protocolMapper": "saml-user-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "attribute.nameformat": "Basic",
+            "user.attribute": "displayName",
+            "friendly.name": "displayName",
+            "attribute.name": "displayName"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "saml_organization",
+        "role_list"
+      ],
+      "optionalClientScopes": [],
+      "access": {
+        "view": true,
+        "configure": true,
+        "manage": true
+      }
+    },
+    {
+      "clientId": "realm-management",
+      "name": "${client_realm-management}",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [],
+      "webOrigins": [],
+      "notBefore": 0,
+      "bearerOnly": true,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": false,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "realm_client": "true"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": false,
+      "nodeReRegistrationTimeout": 0,
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "organization",
+        "microprofile-jwt"
+      ],
+      "access": {
+        "view": true,
+        "configure": true,
+        "manage": true
+      },
+      "protocolMappers": []
+    },
+    {
+      "clientId": "security-admin-console",
+      "name": "${client_security-admin-console}",
+      "rootUrl": "${authAdminUrl}",
+      "baseUrl": "/admin/yellowhole/console/",
+      "surrogateAuthRequired": false,
+      "enabled": true,
+      "alwaysDisplayInConsole": false,
+      "clientAuthenticatorType": "client-secret",
+      "redirectUris": [
+        "/admin/yellowhole/console/*"
+      ],
+      "webOrigins": [
+        "+"
+      ],
+      "notBefore": 0,
+      "bearerOnly": false,
+      "consentRequired": false,
+      "standardFlowEnabled": true,
+      "implicitFlowEnabled": false,
+      "directAccessGrantsEnabled": false,
+      "serviceAccountsEnabled": false,
+      "publicClient": true,
+      "frontchannelLogout": false,
+      "protocol": "openid-connect",
+      "attributes": {
+        "realm_client": "false",
+        "client.use.lightweight.access.token.enabled": "true",
+        "post.logout.redirect.uris": "+",
+        "pkce.code.challenge.method": "S256"
+      },
+      "authenticationFlowBindingOverrides": {},
+      "fullScopeAllowed": true,
+      "nodeReRegistrationTimeout": 0,
+      "protocolMappers": [
+        {
+          "name": "locale",
+          "protocol": "openid-connect",
+          "protocolMapper": "oidc-usermodel-attribute-mapper",
+          "consentRequired": false,
+          "config": {
+            "introspection.token.claim": "true",
+            "userinfo.token.claim": "true",
+            "user.attribute": "locale",
+            "id.token.claim": "true",
+            "access.token.claim": "true",
+            "claim.name": "locale",
+            "jsonType.label": "String"
+          }
+        }
+      ],
+      "defaultClientScopes": [
+        "web-origins",
+        "acr",
+        "profile",
+        "roles",
+        "basic",
+        "email"
+      ],
+      "optionalClientScopes": [
+        "address",
+        "phone",
+        "offline_access",
+        "organization",
+        "microprofile-jwt"
+      ],
+      "access": {
+        "view": true,
+        "configure": true,
+        "manage": true
+      }
+    }
+  ],
+  "groups": [
+    {
+      "name": "Access Control Assistance Operators",
+      "path": "/Access Control Assistance Operators",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Account Operators",
+      "path": "/Account Operators",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Administrators",
+      "path": "/Administrators",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Allowed RODC Password Replication Group",
+      "path": "/Allowed RODC Password Replication Group",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Backup Operators",
+      "path": "/Backup Operators",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Cert Publishers",
+      "path": "/Cert Publishers",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Certificate Service DCOM Access",
+      "path": "/Certificate Service DCOM Access",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Cloneable Domain Controllers",
+      "path": "/Cloneable Domain Controllers",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Cryptographic Operators",
+      "path": "/Cryptographic Operators",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "DHCP Administrators",
+      "path": "/DHCP Administrators",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "DHCP Users",
+      "path": "/DHCP Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Denied RODC Password Replication Group",
+      "path": "/Denied RODC Password Replication Group",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Distributed COM Users",
+      "path": "/Distributed COM Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "DnsAdmins",
+      "path": "/DnsAdmins",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "DnsUpdateProxy",
+      "path": "/DnsUpdateProxy",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Domain Admins",
+      "path": "/Domain Admins",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Domain Computers",
+      "path": "/Domain Computers",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Domain Controllers",
+      "path": "/Domain Controllers",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Domain Guests",
+      "path": "/Domain Guests",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Domain Users",
+      "path": "/Domain Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Enterprise Admins",
+      "path": "/Enterprise Admins",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Enterprise Key Admins",
+      "path": "/Enterprise Key Admins",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Enterprise Read-only Domain Controllers",
+      "path": "/Enterprise Read-only Domain Controllers",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Event Log Readers",
+      "path": "/Event Log Readers",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Group Policy Creator Owners",
+      "path": "/Group Policy Creator Owners",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Guests",
+      "path": "/Guests",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Hyper-V Administrators",
+      "path": "/Hyper-V Administrators",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "IIS_IUSRS",
+      "path": "/IIS_IUSRS",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Incoming Forest Trust Builders",
+      "path": "/Incoming Forest Trust Builders",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Key Admins",
+      "path": "/Key Admins",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Network Configuration Operators",
+      "path": "/Network Configuration Operators",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Performance Log Users",
+      "path": "/Performance Log Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Performance Monitor Users",
+      "path": "/Performance Monitor Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Pre-Windows 2000 Compatible Access",
+      "path": "/Pre-Windows 2000 Compatible Access",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Print Operators",
+      "path": "/Print Operators",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Protected Users",
+      "path": "/Protected Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "RAS and IAS Servers",
+      "path": "/RAS and IAS Servers",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "RDS Endpoint Servers",
+      "path": "/RDS Endpoint Servers",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "RDS Management Servers",
+      "path": "/RDS Management Servers",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "RDS Remote Access Servers",
+      "path": "/RDS Remote Access Servers",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Read-only Domain Controllers",
+      "path": "/Read-only Domain Controllers",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Remote Desktop Users",
+      "path": "/Remote Desktop Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Remote Management Users",
+      "path": "/Remote Management Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Replicator",
+      "path": "/Replicator",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "SVC_API_Users",
+      "path": "/SVC_API_Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "SVC_AWS_Users",
+      "path": "/SVC_AWS_Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "SVC_CMD_Users",
+      "path": "/SVC_CMD_Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "SVC_DB_Users",
+      "path": "/SVC_DB_Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "SVC_FILE_Users",
+      "path": "/SVC_FILE_Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "SVC_MSG_Users",
+      "path": "/SVC_MSG_Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Schema Admins",
+      "path": "/Schema Admins",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Server Operators",
+      "path": "/Server Operators",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Storage Replica Administrators",
+      "path": "/Storage Replica Administrators",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Terminal Server License Servers",
+      "path": "/Terminal Server License Servers",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Users",
+      "path": "/Users",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "Windows Authorization Access Group",
+      "path": "/Windows Authorization Access Group",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "quality_inspector",
+      "path": "/quality_inspector",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "quality_supervisor",
+      "path": "/quality_supervisor",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    },
+    {
+      "name": "yellowhole.org",
+      "path": "/yellowhole.org",
+      "subGroupCount": 0,
+      "subGroups": [],
+      "access": {
+        "view": true,
+        "viewMembers": true,
+        "manageMembers": true,
+        "manage": true,
+        "manageMembership": true
+      }
+    }
+  ],
+  "identity_providers": [],
+  "user_storage": [
+    {
+      "provider": {
+        "name": "yellowhole-ad-ldap",
+        "providerId": "ldap",
+        "providerType": "org.keycloak.storage.UserStorageProvider",
+        "parentId": "19f26077-3c63-416f-9d69-f71ca96747fa",
+        "config": {
+          "pagination": [
+            "true"
+          ],
+          "fullSyncPeriod": [
+            "-1"
+          ],
+          "startTls": [
+            "false"
+          ],
+          "usersDn": [
+            "CN=Users,DC=yellowhole,DC=com"
+          ],
+          "connectionPooling": [
+            "true"
+          ],
+          "cachePolicy": [
+            "DEFAULT"
+          ],
+          "importEnabled": [
+            "true"
+          ],
+          "enabled": [
+            "false"
+          ],
+          "usernameLDAPAttribute": [
+            "sAMAccountName"
+          ],
+          "changedSyncPeriod": [
+            "-1"
+          ],
+          "bindCredential": [
+            "s3cure_p@ssw0rd"
+          ],
+          "bindDn": [
+            "CN=Administrator,CN=Users,DC=yellowhole,DC=com"
+          ],
+          "vendor": [
+            "ad"
+          ],
+          "uuidLDAPAttribute": [
+            "objectGUID"
+          ],
+          "connectionUrl": [
+            "ldap://192.168.8.48:389"
+          ],
+          "allowKerberosAuthentication": [
+            "false"
+          ],
+          "syncRegistrations": [
+            "false"
+          ],
+          "authType": [
+            "simple"
+          ],
+          "krbPrincipalAttribute": [
+            "userPrincipalName"
+          ],
+          "searchScope": [
+            "2"
+          ],
+          "useTruststoreSpi": [
+            "ldapsOnly"
+          ],
+          "trustEmail": [
+            "true"
+          ],
+          "priority": [
+            "0"
+          ],
+          "userObjectClasses": [
+            "person, organizationalPerson, user"
+          ],
+          "rdnLDAPAttribute": [
+            "cn"
+          ],
+          "editMode": [
+            "READ_ONLY"
+          ],
+          "validatePasswordPolicy": [
+            "false"
+          ],
+          "batchSizeForSync": [
+            "1000"
+          ]
+        }
+      },
+      "mappers": [
+        {
+          "name": "ad-service-groups",
+          "providerId": "group-ldap-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "mode": [
+              "READ_ONLY"
+            ],
+            "membership.attribute.type": [
+              "DN"
+            ],
+            "user.roles.retrieve.strategy": [
+              "GET_GROUPS_FROM_USER_MEMBEROF_ATTRIBUTE"
+            ],
+            "group.name.ldap.attribute": [
+              "cn"
+            ],
+            "membership.ldap.attribute": [
+              "member"
+            ],
+            "preserve.group.inheritance": [
+              "false"
+            ],
+            "membership.user.ldap.attribute": [
+              "memberOf"
+            ],
+            "ignore.missing.groups": [
+              "false"
+            ],
+            "memberof.ldap.attribute": [
+              "memberOf"
+            ],
+            "group.object.classes": [
+              "group"
+            ],
+            "groups.dn": [
+              "CN=Users,DC=yellowhole,DC=com"
+            ],
+            "drop.non.existing.groups.during.sync": [
+              "false"
+            ],
+            "groups.path": [
+              "/"
+            ]
+          }
+        },
+        {
+          "name": "full name",
+          "providerId": "full-name-ldap-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "read.only": [
+              "true"
+            ],
+            "write.only": [
+              "false"
+            ],
+            "ldap.full.name.attribute": [
+              "cn"
+            ]
+          }
+        },
+        {
+          "name": "username",
+          "providerId": "user-attribute-ldap-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "ldap.attribute": [
+              "sAMAccountName"
+            ],
+            "is.mandatory.in.ldap": [
+              "true"
+            ],
+            "is.binary.attribute": [
+              "false"
+            ],
+            "always.read.value.from.ldap": [
+              "true"
+            ],
+            "read.only": [
+              "true"
+            ],
+            "user.model.attribute": [
+              "username"
+            ]
+          }
+        },
+        {
+          "name": "creation date",
+          "providerId": "user-attribute-ldap-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "ldap.attribute": [
+              "whenCreated"
+            ],
+            "is.mandatory.in.ldap": [
+              "false"
+            ],
+            "always.read.value.from.ldap": [
+              "true"
+            ],
+            "read.only": [
+              "true"
+            ],
+            "user.model.attribute": [
+              "createTimestamp"
+            ]
+          }
+        },
+        {
+          "name": "modify date",
+          "providerId": "user-attribute-ldap-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "ldap.attribute": [
+              "whenChanged"
+            ],
+            "is.mandatory.in.ldap": [
+              "false"
+            ],
+            "always.read.value.from.ldap": [
+              "true"
+            ],
+            "read.only": [
+              "true"
+            ],
+            "user.model.attribute": [
+              "modifyTimestamp"
+            ]
+          }
+        },
+        {
+          "name": "last name",
+          "providerId": "user-attribute-ldap-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "ldap.attribute": [
+              "sn"
+            ],
+            "is.mandatory.in.ldap": [
+              "false"
+            ],
+            "is.binary.attribute": [
+              "false"
+            ],
+            "always.read.value.from.ldap": [
+              "true"
+            ],
+            "read.only": [
+              "true"
+            ],
+            "user.model.attribute": [
+              "lastName"
+            ]
+          }
+        },
+        {
+          "name": "MSAD account controls",
+          "providerId": "msad-user-account-control-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "always.read.enabled.value.from.ldap": [
+              "true"
+            ]
+          }
+        },
+        {
+          "name": "email",
+          "providerId": "user-attribute-ldap-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "ldap.attribute": [
+              "mail"
+            ],
+            "is.mandatory.in.ldap": [
+              "false"
+            ],
+            "is.binary.attribute": [
+              "false"
+            ],
+            "read.only": [
+              "true"
+            ],
+            "always.read.value.from.ldap": [
+              "true"
+            ],
+            "user.model.attribute": [
+              "email"
+            ]
+          }
+        },
+        {
+          "name": "first name",
+          "providerId": "user-attribute-ldap-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "ldap.attribute": [
+              "givenName"
+            ],
+            "is.mandatory.in.ldap": [
+              "false"
+            ],
+            "is.binary.attribute": [
+              "false"
+            ],
+            "read.only": [
+              "true"
+            ],
+            "always.read.value.from.ldap": [
+              "true"
+            ],
+            "user.model.attribute": [
+              "firstName"
+            ]
+          }
+        },
+        {
+          "name": "department",
+          "providerId": "user-attribute-ldap-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "ldap.attribute": [
+              "department"
+            ],
+            "is.mandatory.in.ldap": [
+              "false"
+            ],
+            "is.binary.attribute": [
+              "false"
+            ],
+            "always.read.value.from.ldap": [
+              "true"
+            ],
+            "read.only": [
+              "true"
+            ],
+            "user.model.attribute": [
+              "department"
+            ]
+          }
+        },
+        {
+          "name": "Kerberos principal attribute mapper",
+          "providerId": "kerberos-principal-attribute-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {}
+        },
+        {
+          "name": "title",
+          "providerId": "user-attribute-ldap-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "ldap.attribute": [
+              "title"
+            ],
+            "is.mandatory.in.ldap": [
+              "false"
+            ],
+            "is.binary.attribute": [
+              "false"
+            ],
+            "read.only": [
+              "true"
+            ],
+            "always.read.value.from.ldap": [
+              "true"
+            ],
+            "user.model.attribute": [
+              "title"
+            ]
+          }
+        },
+        {
+          "name": "ad-builtin-groups",
+          "providerId": "group-ldap-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "mode": [
+              "READ_ONLY"
+            ],
+            "membership.attribute.type": [
+              "DN"
+            ],
+            "user.roles.retrieve.strategy": [
+              "GET_GROUPS_FROM_USER_MEMBEROF_ATTRIBUTE"
+            ],
+            "group.name.ldap.attribute": [
+              "cn"
+            ],
+            "membership.ldap.attribute": [
+              "member"
+            ],
+            "ignore.missing.groups": [
+              "false"
+            ],
+            "membership.user.ldap.attribute": [
+              "memberOf"
+            ],
+            "preserve.group.inheritance": [
+              "false"
+            ],
+            "groups.dn": [
+              "CN=Builtin,DC=yellowhole,DC=com"
+            ],
+            "memberof.ldap.attribute": [
+              "memberOf"
+            ],
+            "group.object.classes": [
+              "group"
+            ],
+            "drop.non.existing.groups.during.sync": [
+              "false"
+            ],
+            "groups.path": [
+              "/"
+            ]
+          }
+        },
+        {
+          "name": "displayName",
+          "providerId": "user-attribute-ldap-mapper",
+          "providerType": "org.keycloak.storage.ldap.mappers.LDAPStorageMapper",
+          "parentId": "FetaTJv6Q12NukctR7VO0w",
+          "config": {
+            "ldap.attribute": [
+              "displayName"
+            ],
+            "is.mandatory.in.ldap": [
+              "false"
+            ],
+            "is.binary.attribute": [
+              "false"
+            ],
+            "always.read.value.from.ldap": [
+              "true"
+            ],
+            "read.only": [
+              "true"
+            ],
+            "user.model.attribute": [
+              "displayName"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "local_users": [
+    {
+      "username": "Administrator",
+      "email": "administrator@yellowhole.com",
+      "firstName": "Administrator",
+      "lastName": "",
+      "password": "s3cure_p@ssw0rd",
+      "groups": [
+        "Group Policy Creator Owners",
+        "Domain Admins",
+        "Enterprise Admins",
+        "Schema Admins",
+        "Administrators"
+      ]
+    },
+    {
+      "username": "hmfazil",
+      "email": "hmfazil@yellowhole.com",
+      "firstName": "H M",
+      "lastName": "Fazil",
+      "password": "s3cure_p@ssw0rd",
+      "groups": [
+        "SVC_AWS_Users",
+        "SVC_MSG_Users",
+        "SVC_FILE_Users",
+        "SVC_DB_Users",
+        "SVC_CMD_Users",
+        "SVC_API_Users",
+        "Administrators"
+      ]
+    },
+    {
+      "username": "svcaaduser",
+      "email": "svcaaduser@yellowhole.com",
+      "firstName": "svcaad",
+      "lastName": "user",
+      "password": "s3cure_p@ssw0rd",
+      "groups": [
+        "Administrators"
+      ]
+    },
+    {
+      "username": "clyde.hill",
+      "email": "clyde.hill@yellowhole.com",
+      "firstName": "Clyde",
+      "lastName": "Hill",
+      "password": "s3cure_p@ssw0rd",
+      "groups": [
+        "SVC_MSG_Users",
+        "SVC_DB_Users",
+        "SVC_API_Users",
+        "Users"
+      ]
+    },
+    {
+      "username": "james.rose",
+      "email": "james.rose@yellowhole.com",
+      "firstName": "James",
+      "lastName": "Rose",
+      "password": "s3cure_p@ssw0rd",
+      "groups": [
+        "SVC_AWS_Users",
+        "SVC_MSG_Users",
+        "SVC_FILE_Users",
+        "SVC_DB_Users",
+        "SVC_CMD_Users",
+        "SVC_API_Users",
+        "Users"
+      ]
+    },
+    {
+      "username": "sally.howard",
+      "email": "sally.howard@yellowhole.com",
+      "firstName": "sally",
+      "lastName": "howard",
+      "password": "s3cure_p@ssw0rd",
+      "groups": [
+        "Users"
+      ]
+    }
+  ]
+}

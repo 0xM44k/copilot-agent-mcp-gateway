@@ -1,0 +1,146 @@
+{
+  "_comment": "CloudConnector PoC \u2014 Deployment Configuration. Change values here and restart to deploy on a different machine.",
+  "machine_ip": "127.0.0.1",
+  "dashboard": {
+    "host": "0.0.0.0",
+    "port": 5090,
+    "protocol": "https"
+  },
+  "network": {
+    "name": "cc-services-net",
+    "driver": "bridge"
+  },
+  "trusted_hosts": [
+    "localhost",
+    "127.0.0.1",
+    "192.168.1.253",
+    "BEnd_API_Svcs",
+    "BEnd_CmdLine_Svcs",
+    "BEnd_DB_Svcs",
+    "BEnd_Msg_Svcs",
+    "BEnd_File_Svcs",
+    "BEnd_AWS_Svcs",
+    "CC_Gateway_LB",
+    "cc-gateway-engine"
+  ],
+  "database": {
+    "container_name": "BEnd_DB_Svcs",
+    "host_port": 3309,
+    "internal_port": 3306,
+    "root_password": "password",
+    "app_user": "clouduser",
+    "app_password": "cloudpass",
+    "name": "cloud_connector_db",
+    "docker_host": "BEnd_DB_Svcs"
+  },
+  "services": {
+    "rest_api": {
+      "container_name": "BEnd_API_Svcs",
+      "host_port": 9393,
+      "internal_port": 8393,
+      "docker_host": "BEnd_API_Svcs",
+      "label": "REST API Service",
+      "prefix": "API"
+    },
+    "cmdline": {
+      "container_name": "BEnd_CmdLine_Svcs",
+      "host_port": 9083,
+      "internal_port": 8081,
+      "docker_host": "BEnd_CmdLine_Svcs",
+      "label": "CmdLine Service",
+      "prefix": "CMD"
+    },
+    "msg_queue": {
+      "container_name": "BEnd_Msg_Svcs",
+      "host_port": 9085,
+      "internal_port": 8085,
+      "docker_host": "BEnd_Msg_Svcs",
+      "label": "Message Queue Service",
+      "prefix": "MSG"
+    },
+    "file_storage": {
+      "container_name": "BEnd_File_Svcs",
+      "host_port": 9088,
+      "internal_port": 8087,
+      "docker_host": "BEnd_File_Svcs",
+      "label": "File Storage Service",
+      "prefix": "FILE"
+    },
+    "aws": {
+      "container_name": "BEnd_AWS_Svcs",
+      "host_port": 9486,
+      "internal_port": 9486,
+      "docker_host": "BEnd_AWS_Svcs",
+      "label": "AWS Cloud Service",
+      "prefix": "AWS",
+      "default_region": "us-east-1",
+      "default_bucket": "agsstagingbucket",
+      "credentials_path": "aws_s3/credentials"
+    }
+  },
+  "gateway": {
+    "container_name": "CC_Gateway_LB",
+    "host_port": 9090,
+    "internal_port": 9090,
+    "replicas": 2,
+    "lb_image": "nginx:alpine",
+    "label": "CC Gateway Engine (Load Balancer + Reverse Proxy)"
+  },
+  "keycloak": {
+    "container_name": "KeyCloak_IDP",
+    "host_port": 8543,
+    "internal_port": 8443,
+    "admin_user": "admin",
+    "admin_password": "s3cure_p@ssw0rd",
+    "realm": "yellowhole",
+    "client_id": "cloudconnector-dashboard",
+    "client_secret": "cc-dashboard-secret",
+    "tls_enabled": true,
+    "image": "quay.io/keycloak/keycloak:latest",
+    "compose_file": "compose/docker-compose-keycloak.yml",
+    "network": "keycloak-net"
+  },
+  "identity_providers": [
+    {
+      "name": "yellowhole-ad",
+      "type": "active_directory",
+      "protocol": "oidc",
+      "enabled": true,
+      "server": "192.168.8.48",
+      "port": 389,
+      "domain": "yellowhole.com",
+      "base_dn": "DC=yellowhole,DC=com",
+      "use_ssl": false,
+      "bind_user": "Administrator",
+      "bind_password": "s3cure_p@ssw0rd",
+      "kc_realm": "yellowhole",
+      "kc_user_federation": "yellowhole-ad-ldap",
+      "group_service_map": {
+        "SVC_API_Users": "API",
+        "SVC_CMD_Users": "CMD",
+        "SVC_DB_Users": "DB",
+        "SVC_FILE_Users": "FILE",
+        "SVC_MSG_Users": "MSG",
+        "SVC_AWS_Users": "AWS"
+      }
+    }
+  ],
+  "secrets": {
+    "sso_secret": "cc-ad-sso-secret",
+    "jwt_secret": "cloud-connector-secret-key-2024",
+    "service_accounts": [
+      {
+        "email": "svcacct_pos@cc.com",
+        "password": "SvcAcct2024!"
+      },
+      {
+        "email": "admin0781@yellowholeorg.com",
+        "password": "AdminPass2024!"
+      },
+      {
+        "email": "svcacct_aws@cc.com",
+        "password": "SvcAcct2024!"
+      }
+    ]
+  }
+}

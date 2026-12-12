@@ -1,0 +1,1 @@
+"""SupplierChangeCoPilot — Shared utilities package."""

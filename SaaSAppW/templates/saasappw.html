@@ -1,0 +1,2441 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CopilotAgent — Parts Ordering System</title>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23dc2626'/%3E%3Ctext x='32' y='40' text-anchor='middle' font-family='Arial' font-weight='bold' font-size='28' fill='%23fff'%3EW%3C/text%3E%3C/svg%3E">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,560;12..96,720&family=JetBrains+Mono:wght@500;700&family=Outfit:wght@400;500;600;700&display=swap">
+    <style>
+        :root { --pos-accent: #dc2626; --pos-dark: #991b1b; --pos-light: #fef2f2; --pos-border: #fecaca; }
+
+        body { background: #f8fafc; }
+
+        .pos-navbar {
+            background: linear-gradient(135deg, #dc2626, #991b1b);
+            color: #fff; padding: 12px 24px; display: flex; justify-content: space-between;
+            align-items: center; box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+        }
+        .pos-navbar .brand { font-weight: 800; font-size: 1.15em; letter-spacing: 0.5px; }
+        .pos-navbar .brand-sub { font-size: 0.78em; opacity: 0.8; margin-left: 8px; }
+        .pos-navbar .nav-btn {
+            background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.3);
+            color: #fff; padding: 6px 14px; border-radius: 6px; cursor: pointer;
+            font-weight: 600; font-size: 0.85em; transition: background 0.15s;
+        }
+        .pos-navbar .nav-btn:hover { background: rgba(255,255,255,0.25); }
+
+        .pos-container { max-width: 520px; margin: 60px auto; padding: 0 20px; }
+
+        .pos-card {
+            background: #fff; border: 1px solid var(--border, #e2e8f0); border-radius: 12px;
+            padding: 32px; box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+        }
+        .pos-card-title {
+            font-size: 1.3em; font-weight: 800; text-align: center; margin-bottom: 6px;
+        }
+        .pos-card-desc {
+            text-align: center; font-size: 0.88em; color: #64748b; margin-bottom: 24px;
+        }
+
+        .pos-label { font-size: 0.82em; font-weight: 600; color: #475569; display: block; margin-bottom: 4px; }
+        .pos-input {
+            width: 100%; padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 6px;
+            font-size: 0.92em; box-sizing: border-box; transition: border-color 0.15s;
+        }
+        .pos-input:focus { outline: none; border-color: var(--pos-accent); box-shadow: 0 0 0 3px rgba(220,38,38,0.1); }
+
+        .pos-btn {
+            width: 100%; padding: 11px; background: var(--pos-accent); color: #fff; border: none;
+            border-radius: 6px; font-weight: 700; font-size: 0.95em; cursor: pointer;
+            transition: background 0.15s;
+        }
+        .pos-btn:hover { background: var(--pos-dark); }
+        .pos-btn:disabled { background: #94a3b8; cursor: not-allowed; }
+
+        .pos-error { color: #fecaca; background: rgba(127, 29, 29, 0.55); border: 1px solid rgba(248, 113, 113, 0.55); border-radius: 8px; padding: 8px 12px; font-size: 0.85em; font-weight: 600; margin-bottom: 10px; }
+        .pos-badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 0.78em; font-weight: 700; }
+
+        /* 403 Denied panel */
+        .pos-denied {
+            background: #fef2f2; border: 2px solid #fecaca; border-radius: 12px;
+            padding: 32px; text-align: center; max-width: 560px; margin: 60px auto;
+        }
+        .pos-denied h2 { color: #991b1b; margin-bottom: 8px; }
+        .pos-denied .code { font-size: 3.5em; font-weight: 900; color: #dc2626; margin-bottom: 4px; }
+        .pos-denied .svc-grid { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 16px 0; }
+        .pos-denied .svc-tag { padding: 6px 14px; border-radius: 6px; font-weight: 700; font-size: 0.85em; }
+        .pos-denied .svc-tag.granted { background: #dcfce7; color: #166534; }
+        .pos-denied .svc-tag.missing { background: #fef2f2; color: #991b1b; border: 1px dashed #fca5a5; }
+
+        /* Post-login dashboard */
+        .pos-dashboard { max-width: 960px; margin: 0 auto; padding: 20px; }
+        .pos-user-bar {
+            background: #fff; border: 1px solid #e2e8f0; border-radius: 10px;
+            padding: 14px 20px; display: flex; justify-content: space-between;
+            align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 20px;
+        }
+        .pos-svc-strip { display: flex; gap: 6px; flex-wrap: wrap; }
+        .pos-svc-chip {
+            padding: 4px 10px; border-radius: 4px; font-size: 0.78em; font-weight: 700;
+            background: #dcfce7; color: #166534;
+        }
+
+        .pos-back-link {
+            text-align: center; margin-top: 20px; font-size: 0.85em;
+        }
+        .pos-back-link a { color: var(--pos-accent); text-decoration: none; font-weight: 600; }
+        .pos-back-link a:hover { text-decoration: underline; }
+
+        /* Sub-tabs */
+        .pos-tabs { display:flex; gap:0; background:#fff; border-bottom:2px solid #e2e8f0; border-radius:10px 10px 0 0; overflow:hidden; }
+        .pos-tab {
+            padding:12px 20px; font-weight:700; font-size:0.88em; cursor:pointer; color:#64748b;
+            border:none; background:transparent; border-bottom:3px solid transparent; transition:all 0.15s;
+        }
+        .pos-tab:hover { color:#1e293b; background:#f8fafc; }
+        .pos-tab.active { color:var(--pos-accent); border-bottom-color:var(--pos-accent); background:#fef2f2; }
+        .pos-tab-content { display:none; }
+        .pos-tab-content.active { display:block; }
+
+        /* Parts table */
+        .pos-table { width:100%; border-collapse:collapse; font-size:0.88em; }
+        .pos-table th { background:#f8fafc; padding:10px 12px; text-align:left; font-weight:700; font-size:0.82em; color:#475569; border-bottom:2px solid #e2e8f0; }
+        .pos-table td { padding:10px 12px; border-bottom:1px solid #f1f5f9; }
+        .pos-table tr:hover { background:#fef2f2; }
+        .pos-stock-ok { color:#166534; font-weight:700; }
+        .pos-stock-low { color:#dc2626; font-weight:700; }
+
+        /* Cart */
+        .pos-cart-item { display:flex; justify-content:space-between; align-items:center; padding:10px 0; border-bottom:1px solid #f1f5f9; }
+        .pos-cart-total { font-size:1.1em; font-weight:800; color:var(--pos-accent); }
+
+        /* Service health */
+        .pos-health-row { display:flex; align-items:center; gap:12px; padding:12px 16px; border-bottom:1px solid #f1f5f9; }
+        .pos-health-dot { width:14px; height:14px; border-radius:50%; flex-shrink:0; }
+        .pos-health-dot.up { background:#16a34a; }
+        .pos-health-dot.down { background:#dc2626; }
+        .pos-health-dot.checking { background:#f59e0b; animation: pulse 1s infinite; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+
+        /* Panel */
+        .pos-panel { background:#fff; border:1px solid #e2e8f0; border-radius:10px; margin-bottom:16px; overflow:hidden; }
+        .pos-panel-body { padding:16px 20px; }
+        .pos-panel-title { font-weight:700; font-size:0.95em; padding:14px 20px; background:#f8fafc; border-bottom:1px solid #e2e8f0; }
+
+        /* Order card */
+        .pos-order-card { background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:14px; margin-bottom:10px; }
+
+        /* Gateway flow log */
+        .pos-flow-log { background:#1e293b; color:#e2e8f0; border-radius:8px; padding:14px; font-family:monospace; font-size:0.82em; max-height:200px; overflow-y:auto; margin-top:10px; }
+        .pos-flow-step { margin-bottom:4px; }
+        .pos-flow-ok { color:#4ade80; }
+        .pos-flow-err { color:#f87171; }
+        .pos-flow-svc { color:#60a5fa; }
+    </style>
+    <link rel="stylesheet" href="/static/style.css?v=16">
+    <script src="/static/dashboard-ui.js?v=6"></script>
+</head>
+<body class="cc-copilot">
+<div id="ccCurtain" aria-hidden="true"></div>
+
+<!-- ── Navbar ── -->
+<div class="pos-navbar" id="posNavbar">
+    <div>
+        <span class="brand">CopilotAgent</span>
+        <span class="brand-sub">Parts Ordering System</span>
+    </div>
+    <div style="display:flex;gap:8px;align-items:center;">
+        <span id="posAuthBadge" style="font-size:0.72em;padding:3px 8px;border-radius:4px;font-weight:700;display:none;"></span>
+        <span id="posNavUser" style="font-size:0.85em;opacity:0.9;display:none;"></span>
+        <button class="nav-btn" id="posLogoutBtn" style="display:none;" onclick="posLogout()">Logout</button>
+        <a href="/" class="nav-btn" style="text-decoration:none;">Dashboard</a>
+    </div>
+</div>
+
+<!-- ── Login Panel ── -->
+<div id="posLoginPanel" class="pos-container">
+    <div class="pos-card">
+        <div class="pos-card-title">Parts Ordering System</div>
+        <div class="pos-card-desc">Sign in to access the Parts Ordering System. Requires backend service permissions.</div>
+
+        <div style="display:flex;gap:6px;justify-content:center;margin-bottom:20px;">
+            <span class="pos-badge" style="background:#dbeafe;color:#1d4ed8;">API</span>
+            <span class="pos-badge" style="background:#fef3c7;color:#92400e;">CMD</span>
+            <span class="pos-badge" style="background:#dcfce7;color:#166534;">DB</span>
+            <span class="pos-badge" style="background:#fce7f3;color:#9d174d;">FILE</span>
+            <span class="pos-badge" style="background:#ede9fe;color:#5b21b6;">MSG</span>
+        </div>
+
+        <div class="pos-ad-host">
+            <label class="pos-label" for="posAdServer">AD / LDAP server</label>
+            <div style="display:flex;gap:8px;align-items:center;">
+                <input type="text" id="posAdServer" class="pos-input" placeholder="192.168.8.48" autocomplete="off" style="flex:1;margin:0;">
+                <input type="number" id="posAdPortInput" class="pos-input" placeholder="389" min="1" max="65535" style="width:88px;margin:0;">
+                <button type="button" class="pos-btn" id="posAdSaveBtn" onclick="posSaveAdServer()" style="width:auto;padding:8px 16px;background:#0f766e;">Save</button>
+            </div>
+            <div id="posAdSaveMsg" style="font-size:0.75em;margin-top:6px;min-height:1em;"></div>
+        </div>
+        <div style="margin-bottom:14px;">
+            <label class="pos-label">AD User ID</label>
+            <input type="text" id="posUid" class="pos-input" placeholder="john.doe" autocomplete="username">
+        </div>
+        <div style="margin-bottom:14px;">
+            <label class="pos-label">Password</label>
+            <input type="password" id="posPassword" class="pos-input" placeholder="AD Password" autocomplete="current-password" onkeydown="if(event.key==='Enter')posLogin()">
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:14px;">
+            <input type="checkbox" id="posRememberMe" style="width:15px;height:15px;cursor:pointer;">
+            <label for="posRememberMe" style="font-size:0.82em;color:#64748b;cursor:pointer;user-select:none;">Remember credentials</label>
+        </div>
+        <div id="posLoginError" class="pos-error" style="display:none;"></div>
+        <button class="pos-btn" id="posLoginBtn" onclick="posLogin()">Login via AD</button>
+
+        <div style="display:flex;align-items:center;gap:10px;margin:18px 0 14px;">
+            <hr style="flex:1;border:none;border-top:1px solid #e2e8f0;">
+            <span style="font-size:0.82em;color:#94a3b8;font-weight:600;">OR</span>
+            <hr style="flex:1;border:none;border-top:1px solid #e2e8f0;">
+        </div>
+
+        <button class="pos-btn" id="posKcBtn" onclick="posLoginKeycloak()" style="background:#1d4ed8;">
+            Login via Keycloak IDP (OIDC)
+        </button>
+        <div style="text-align:center;margin-top:6px;font-size:0.78em;color:#94a3b8;">
+            OpenID Connect — Direct Access Grant (Keycloak → AD/LDAP)
+        </div>
+
+        <div style="display:flex;align-items:center;gap:10px;margin:14px 0 10px;">
+            <hr style="flex:1;border:none;border-top:1px solid #e2e8f0;">
+            <span style="font-size:0.82em;color:#94a3b8;font-weight:600;">OR</span>
+            <hr style="flex:1;border:none;border-top:1px solid #e2e8f0;">
+        </div>
+
+        <button class="pos-btn" id="posSamlBtn" onclick="posLoginSaml()" style="background:#7c3aed;">
+            Login via Keycloak IDP (SAML)
+        </button>
+        <div style="text-align:center;margin-top:6px;font-size:0.78em;color:#94a3b8;">
+            SAML 2.0 — SP-Initiated SSO (Keycloak → AD/LDAP)
+        </div>
+
+        <div class="pos-back-link">
+            <a href="/">Back to SupplierChangeCoPilot Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<!-- ── 403 Denied Panel (hidden) ── -->
+<div id="posDeniedPanel" style="display:none; padding: 0 20px;">
+    <div class="pos-denied">
+        <div class="code">403</div>
+        <h2>Access Denied</h2>
+        <p style="color:#64748b;font-size:0.92em;margin-bottom:8px;">
+            <strong id="posDeniedUser"></strong> does not have the required service permissions.
+        </p>
+        <p style="color:#64748b;font-size:0.85em;margin-bottom:16px;">
+            The Parts Ordering System requires access to <strong>all 5 backend services</strong>.
+            Contact your AD administrator to add the missing group memberships.
+        </p>
+        <div class="svc-grid" id="posDeniedServices"></div>
+        <div style="margin-top:8px;font-size:0.82em;color:#94a3b8;">
+            AD Groups: <span id="posDeniedGroups" style="font-weight:600;"></span>
+        </div>
+        <div style="margin-top:20px;display:flex;gap:10px;justify-content:center;">
+            <button class="pos-btn" style="width:auto;padding:10px 24px;" onclick="posLogout()">Try Different User</button>
+            <a href="/" class="pos-btn" style="width:auto;padding:10px 24px;background:#475569;text-decoration:none;text-align:center;">Back to Dashboard</a>
+        </div>
+    </div>
+</div>
+
+<!-- ── Post-Login POS Dashboard (hidden) ── -->
+<div id="posDashboardPanel" style="display:none;">
+    <div class="pos-dashboard">
+
+        <!-- Auth flow info bar -->
+        <div id="posAuthFlowBar" style="display:none;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:10px 16px;margin-bottom:12px;font-size:0.8em;color:#64748b;">
+            <span id="posAuthFlowText"></span>
+        </div>
+
+        <!-- User bar -->
+        <div class="pos-user-bar">
+            <div>
+                <span style="font-weight:700;font-size:1.05em;" id="posWelcome">Welcome</span><br>
+                <span style="font-size:0.82em;color:#64748b;" id="posUserInfo"></span>
+            </div>
+            <div id="posSvcStrip" style="display:none;"></div>
+        </div>
+
+        <!-- Dashboard Tab Bar removed — Agent tab is the only view -->
+
+        <!-- Agent Tab -->
+        <div id="posDashAgentTab">
+
+        <!-- UC Selector -->
+        <div id="posUcSelector">
+            <div style="font-size:0.82em;font-weight:700;color:#94a3b8;margin-bottom:12px;text-transform:uppercase;letter-spacing:0.5px;">Select Use Case</div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px;">
+                <div onclick="posShowUc('uc3')" style="background:#fff;border:2px solid var(--pos-accent);border-radius:12px;padding:20px;cursor:pointer;box-shadow:0 2px 8px rgba(220,38,38,0.1);transition:box-shadow 0.15s;">
+                    <div style="font-weight:800;font-size:1.05em;color:var(--pos-accent);">UC3 — Supplier Change</div>
+                    <div style="font-size:0.82em;color:#64748b;margin-top:4px;">Evaluate and execute supplier substitution with risk assessment and HITL approval.</div>
+                    <div style="margin-top:10px;display:flex;gap:5px;flex-wrap:wrap;">
+                        <span style="background:#fef2f2;color:#991b1b;padding:2px 7px;border-radius:4px;font-size:0.73em;font-weight:700;">get_part</span>
+                        <span style="background:#fef2f2;color:#991b1b;padding:2px 7px;border-radius:4px;font-size:0.73em;font-weight:700;">get_qualified_suppliers</span>
+                        <span style="background:#fef2f2;color:#991b1b;padding:2px 7px;border-radius:4px;font-size:0.73em;font-weight:700;">get_where_used</span>
+                        <span style="background:#fef2f2;color:#991b1b;padding:2px 7px;border-radius:4px;font-size:0.73em;font-weight:700;">change_supplier</span>
+                    </div>
+                </div>
+                <div onclick="posShowUc('uc4')" style="background:#fff;border:2px solid #1d4ed8;border-radius:12px;padding:20px;cursor:pointer;box-shadow:0 2px 8px rgba(29,78,216,0.1);transition:box-shadow 0.15s;">
+                    <div style="font-weight:800;font-size:1.05em;color:#1d4ed8;">UC4 — Parts Reorder</div>
+                    <div style="font-size:0.82em;color:#64748b;margin-top:4px;">Inventory analysis and automated reorder placement.</div>
+                    <div style="margin-top:10px;display:flex;gap:5px;flex-wrap:wrap;">
+                        <span style="background:#dbeafe;color:#1d4ed8;padding:2px 7px;border-radius:4px;font-size:0.73em;font-weight:700;">get_inventory</span>
+                        <span style="background:#dbeafe;color:#1d4ed8;padding:2px 7px;border-radius:4px;font-size:0.73em;font-weight:700;">get_dependencies</span>
+                        <span style="background:#dbeafe;color:#1d4ed8;padding:2px 7px;border-radius:4px;font-size:0.73em;font-weight:700;">get_supplier_options</span>
+                        <span style="background:#dbeafe;color:#1d4ed8;padding:2px 7px;border-radius:4px;font-size:0.73em;font-weight:700;">reorder</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- UC3 ReAct Panel -->
+        <div id="posUc3Panel" style="display:none;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                <button onclick="posHideUc()" style="background:none;border:1px solid #e2e8f0;border-radius:6px;padding:6px 12px;cursor:pointer;color:#64748b;font-size:0.85em;">&larr; Back</button>
+                <span style="font-weight:800;font-size:1.05em;color:var(--pos-accent);">UC3 &mdash; Supplier Change Copilot</span>
+                <span style="font-size:0.78em;color:#64748b;padding:3px 8px;background:#fef2f2;border-radius:4px;">Rule-based risk | HITL for MEDIUM/HIGH</span>
+            </div>
+
+            <!-- Step 1: Input -->
+            <div class="pos-panel" style="margin-bottom:14px;">
+                <div class="pos-panel-title">Step 1 &mdash; Identify Change</div>
+                <div class="pos-panel-body">
+                    <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:10px;align-items:end;">
+                        <div>
+                            <label class="pos-label">Part Number</label>
+                            <select id="uc3PartNum" class="pos-input" onchange="uc3LoadSuppliers(this.value)">
+                                <option value="">Loading parts...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="pos-label">New Supplier</label>
+                            <select id="uc3NewSupplier" class="pos-input" disabled onchange="uc3OnSupplierChange()">
+                                <option value="">Select a part first</option>
+                            </select>
+                            <div id="uc3PrimaryNote" class="cc-supplier-note"></div>
+                        </div>
+                        <button id="uc3GatherBtn" onclick="uc3Gather()" class="pos-btn" style="width:auto;padding:10px 20px;">Gather &amp; Assess</button>
+                    </div>
+                    <div id="uc3GatherError" class="pos-error" style="display:none;margin-top:8px;"></div>
+                </div>
+            </div>
+
+            <!-- Steps 2-4: shown after gather -->
+            <div id="uc3Results" style="display:none;">
+
+                <!-- ReAct trace -->
+                <div class="pos-panel" style="margin-bottom:14px;">
+                    <div class="pos-panel-title">Agent Reasoning Trace (OBO <span id="uc3TraceUser" style="font-weight:400;font-style:italic;"></span>)</div>
+                    <div class="pos-panel-body" id="uc3Trace" style="font-size:0.82em;font-family:monospace;max-height:260px;overflow-y:auto;"></div>
+                </div>
+
+                <!-- Step 2: Gather data cards -->
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;">
+                    <div class="pos-panel">
+                        <div class="pos-panel-title">Part Info</div>
+                        <div class="pos-panel-body" id="uc3PartInfo" style="font-size:0.85em;"></div>
+                    </div>
+                    <div class="pos-panel">
+                        <div class="pos-panel-title">Qualified Suppliers</div>
+                        <div class="pos-panel-body" id="uc3QsTable" style="font-size:0.85em;"></div>
+                    </div>
+                    <div class="pos-panel">
+                        <div class="pos-panel-title">Where Used</div>
+                        <div class="pos-panel-body" id="uc3WuTable" style="font-size:0.85em;"></div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Risk assessment -->
+                <div class="pos-panel" style="margin-bottom:14px;">
+                    <div class="pos-panel-title">Step 3 &mdash; Risk Assessment</div>
+                    <div class="pos-panel-body">
+                        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                            <div id="uc3RiskBadge" style="padding:8px 22px;border-radius:8px;font-size:1.1em;font-weight:900;"></div>
+                            <div id="uc3RiskReason" style="font-size:0.88em;color:#475569;"></div>
+                        </div>
+                        <div id="uc3HitlPanel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid #e2e8f0;">
+                            <div style="font-size:0.88em;color:#64748b;margin-bottom:10px;">Human-in-the-loop required. Review the data above and approve or reject the change.</div>
+                            <div style="display:flex;gap:10px;">
+                                <button id="uc3ApproveBtn" type="button" onclick="uc3Execute('approve')" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:10px 24px;font-weight:700;cursor:pointer;font-size:0.92em;">Approve Change</button>
+                                <button id="uc3RejectBtn" type="button" onclick="uc3Execute('reject')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:10px 24px;font-weight:700;cursor:pointer;font-size:0.92em;">Reject</button>
+                            </div>
+                            <div id="uc3ExecError" class="pos-error" style="display:none;margin-top:10px;"></div>
+                        </div>
+                        <div id="uc3AutoPanel" style="display:none;margin-top:10px;color:#16a34a;font-weight:700;">Proceeding automatically (LOW risk)...</div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Result banner -->
+                <div id="uc3ResultBanner" style="display:none;margin-bottom:14px;"></div>
+
+                <button onclick="uc3Reset()" style="background:none;border:1px solid var(--pos-accent);color:var(--pos-accent);border-radius:6px;padding:8px 18px;cursor:pointer;font-weight:600;font-size:0.88em;">Start New Change</button>
+            </div>
+
+            <!-- Last Run summary — persists after reset -->
+            <div id="uc3LastRun" style="display:none;margin-top:18px;">
+                <div style="font-size:0.78em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Last Run</div>
+                <div id="uc3LastRunCard" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;"></div>
+            </div>
+        </div>
+
+        <!-- UC4 Parts Reorder Panel -->
+        <div id="posUc4Panel" style="display:none;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px;">
+                <button onclick="posHideUc()" style="background:none;border:1px solid #e2e8f0;border-radius:6px;padding:6px 12px;cursor:pointer;color:#64748b;font-size:0.85em;">&larr; Back</button>
+                <span style="font-weight:800;font-size:1.05em;color:#1d4ed8;">UC4 &mdash; Parts Reorder Copilot</span>
+                <span style="font-size:0.78em;color:#64748b;padding:3px 8px;background:#dbeafe;border-radius:4px;">Rule-based risk | HITL for MEDIUM/HIGH</span>
+            </div>
+
+            <!-- Step 1: Input -->
+            <div class="pos-panel" style="margin-bottom:14px;">
+                <div class="pos-panel-title">Step 1 &mdash; Identify Reorder</div>
+                <div class="pos-panel-body">
+                    <div style="display:grid;grid-template-columns:1fr auto auto;gap:10px;align-items:end;">
+                        <div>
+                            <label class="pos-label">Part Number</label>
+                            <select id="uc4PartNum" class="pos-input">
+                                <option value="">Loading parts...</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="pos-label">Quantity</label>
+                            <input type="number" id="uc4Quantity" class="pos-input" value="10" min="1" style="width:100px;">
+                        </div>
+                        <button id="uc4GatherBtn" onclick="uc4Gather()" class="pos-btn" style="width:auto;padding:10px 20px;background:#1d4ed8;">Gather &amp; Assess</button>
+                    </div>
+                    <div id="uc4GatherError" class="pos-error" style="display:none;margin-top:8px;"></div>
+                </div>
+            </div>
+
+            <!-- Steps 2-4: shown after gather -->
+            <div id="uc4Results" style="display:none;">
+
+                <!-- ReAct trace -->
+                <div class="pos-panel" style="margin-bottom:14px;">
+                    <div class="pos-panel-title">Agent Reasoning Trace (OBO <span id="uc4TraceUser" style="font-weight:400;font-style:italic;"></span>)</div>
+                    <div class="pos-panel-body" id="uc4Trace" style="font-size:0.82em;font-family:monospace;max-height:260px;overflow-y:auto;"></div>
+                </div>
+
+                <!-- Step 2: Gather data cards -->
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;margin-bottom:14px;">
+                    <div class="pos-panel">
+                        <div class="pos-panel-title">Inventory Status</div>
+                        <div class="pos-panel-body" id="uc4InvInfo" style="font-size:0.85em;"></div>
+                    </div>
+                    <div class="pos-panel">
+                        <div class="pos-panel-title">Dependencies</div>
+                        <div class="pos-panel-body" id="uc4DepTable" style="font-size:0.85em;"></div>
+                    </div>
+                    <div class="pos-panel">
+                        <div class="pos-panel-title">Supplier Options</div>
+                        <div class="pos-panel-body" id="uc4SoTable" style="font-size:0.85em;"></div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Risk assessment -->
+                <div class="pos-panel" style="margin-bottom:14px;">
+                    <div class="pos-panel-title">Step 3 &mdash; Risk Assessment</div>
+                    <div class="pos-panel-body">
+                        <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+                            <div id="uc4RiskBadge" style="padding:8px 22px;border-radius:8px;font-size:1.1em;font-weight:900;"></div>
+                            <div id="uc4RiskReason" style="font-size:0.88em;color:#475569;"></div>
+                        </div>
+                        <div id="uc4HitlPanel" style="display:none;margin-top:14px;padding-top:14px;border-top:1px solid #e2e8f0;">
+                            <div style="font-size:0.88em;color:#64748b;margin-bottom:10px;">Human-in-the-loop required. Review the data above and approve or reject the reorder.</div>
+                            <div style="display:flex;gap:10px;">
+                                <button id="uc4ApproveBtn" type="button" onclick="uc4Execute('approve')" style="background:#16a34a;color:#fff;border:none;border-radius:6px;padding:10px 24px;font-weight:700;cursor:pointer;font-size:0.92em;">Approve Reorder</button>
+                                <button id="uc4RejectBtn" type="button" onclick="uc4Execute('reject')" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:10px 24px;font-weight:700;cursor:pointer;font-size:0.92em;">Reject</button>
+                            </div>
+                            <div id="uc4ExecError" class="pos-error" style="display:none;margin-top:10px;"></div>
+                        </div>
+                        <div id="uc4AutoPanel" style="display:none;margin-top:10px;color:#16a34a;font-weight:700;">Proceeding automatically (LOW risk)...</div>
+                    </div>
+                </div>
+
+                <!-- Step 4: Result banner -->
+                <div id="uc4ResultBanner" style="display:none;margin-bottom:14px;"></div>
+
+                <button onclick="uc4Reset()" style="background:none;border:1px solid #1d4ed8;color:#1d4ed8;border-radius:6px;padding:8px 18px;cursor:pointer;font-weight:600;font-size:0.88em;">Start New Reorder</button>
+            </div>
+
+            <!-- Last Run summary — persists after reset -->
+            <div id="uc4LastRun" style="display:none;margin-top:18px;">
+                <div style="font-size:0.78em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;">Last Run</div>
+                <div id="uc4LastRunCard" style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px 18px;"></div>
+            </div>
+        </div>
+
+        </div><!-- /posDashAgentTab -->
+
+
+        <!-- Auth Debug (OIDC / SAML — shown only when available) -->
+        <div id="posAuthDebug" style="display:none;margin-top:24px;">
+            <div onclick="posToggleAuthDebug()" style="font-size:0.8em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;cursor:pointer;user-select:none;">
+                Auth Debug <span id="posAuthDebugChevron">&#9660;</span>
+            </div>
+            <div id="posAuthDebugBody" style="display:none;margin-top:10px;">
+            <!-- AD login — internal SSO token only -->
+            <div id="posAdSsoPanel" style="display:none;">
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#dc2626;">
+                        SSO Token (CC Internal) <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body">
+                            <div id="posAdSsoTokenRaw" style="font-family:monospace;font-size:0.75em;word-break:break-all;background:#f8fafc;padding:10px;border-radius:6px;max-height:220px;overflow-y:auto;color:#475569;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- OIDC tokens — shown when auth method is Keycloak OIDC -->
+            <div id="posTokenTab" style="display:none;">
+
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#1d4ed8;">
+                        SSO Token (CC Internal) <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body">
+                            <div id="posSsoTokenRaw" style="font-family:monospace;font-size:0.75em;word-break:break-all;background:#f8fafc;padding:10px;border-radius:6px;max-height:100px;overflow-y:auto;color:#475569;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#1d4ed8;">
+                        OIDC Access Token (JWT — Raw) <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body">
+                            <div id="posAccessTokenRaw" style="font-family:monospace;font-size:0.72em;word-break:break-all;background:#f8fafc;padding:10px;border-radius:6px;max-height:160px;overflow-y:auto;color:#475569;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#16a34a;">
+                        Decoded Access Token (Header + Payload) <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body">
+                            <pre id="posAccessTokenDecoded" style="background:#1e293b;color:#4ade80;padding:12px;border-radius:8px;font-size:0.78em;max-height:400px;overflow:auto;margin:0;white-space:pre-wrap;"></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#1d4ed8;">
+                        OIDC ID Token (JWT — Raw) <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body">
+                            <div id="posIdTokenRaw" style="font-family:monospace;font-size:0.72em;word-break:break-all;background:#f8fafc;padding:10px;border-radius:6px;max-height:160px;overflow-y:auto;color:#475569;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#16a34a;">
+                        Decoded ID Token (Header + Payload) <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body">
+                            <pre id="posIdTokenDecoded" style="background:#1e293b;color:#4ade80;padding:12px;border-radius:8px;font-size:0.78em;max-height:400px;overflow:auto;margin:0;white-space:pre-wrap;"></pre>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#7c3aed;">
+                        Refresh Token <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body">
+                            <div id="posRefreshTokenRaw" style="font-family:monospace;font-size:0.72em;word-break:break-all;background:#f8fafc;padding:10px;border-radius:6px;max-height:160px;overflow-y:auto;color:#475569;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#64748b;">
+                        Session Info <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body" id="posOidcSessionInfo" style="font-size:0.85em;"></div>
+                    </div>
+                </div>
+
+            </div><!-- posTokenTab -->
+
+            <!-- SAML assertion — shown when auth method is SAML -->
+            <div id="posSamlTab" style="display:none;">
+
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#7c3aed;">
+                        Assertion Summary <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body" id="posSamlSummary" style="font-size:0.85em;"></div>
+                    </div>
+                </div>
+
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#7c3aed;">
+                        SSO Token (CC Internal) <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body">
+                            <div id="posSamlSsoToken" style="font-family:monospace;font-size:0.75em;word-break:break-all;background:#f8fafc;padding:10px;border-radius:6px;max-height:100px;overflow-y:auto;color:#475569;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#7c3aed;">
+                        SAML Attributes <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body" id="posSamlAttributes" style="font-size:0.85em;"></div>
+                    </div>
+                </div>
+
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#7c3aed;">
+                        Conditions &amp; Auth Context <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body" id="posSamlConditions" style="font-size:0.85em;"></div>
+                    </div>
+                </div>
+
+                <div class="pos-panel" style="margin-bottom:10px;">
+                    <div class="pos-panel-title pos-collapse-hdr" onclick="posToggleSection(this)" style="cursor:pointer;display:flex;justify-content:space-between;align-items:center;color:#7c3aed;">
+                        Raw SAML Response (XML) <span class="pos-chevron" style="transition:transform 0.2s;font-size:0.8em;">&#9660;</span>
+                    </div>
+                    <div class="pos-collapse-body" style="display:none;">
+                        <div class="pos-panel-body">
+                            <pre id="posSamlRawXml" style="font-family:monospace;font-size:0.7em;word-break:break-all;background:#1e1b2e;color:#e2e0f0;padding:14px;border-radius:8px;max-height:400px;overflow:auto;white-space:pre-wrap;"></pre>
+                        </div>
+                    </div>
+                </div>
+
+            </div><!-- posSamlTab -->
+
+        </div><!-- posAuthDebugBody -->
+    </div><!-- posAuthDebug -->
+
+    </div>
+</div>
+
+<script>
+var posToken = '';
+var posUser = null;
+var posServices = [];
+var posMissing = [];
+var posParts = [];
+var posCart = [];
+var posAuthMethod = '';
+var posOidcTokens = null;
+var posSamlData = null;
+var uc3SessionId = '';
+var uc3LastRunData = null;
+
+// ── Remember-me (mirrors TCAW WebClient login.js pattern) ─────────
+var _CRED_KEY = 'pos_creds';
+function _saveCredentials(uid, pw) {
+    try { localStorage.setItem(_CRED_KEY, JSON.stringify({u: uid, p: pw})); } catch(e) {}
+}
+function _clearCredentials() {
+    try { localStorage.removeItem(_CRED_KEY); } catch(e) {}
+}
+function _loadSaved() {
+    try { return JSON.parse(localStorage.getItem(_CRED_KEY)); } catch(e) { return null; }
+}
+function _autoFill() {
+    var saved = _loadSaved();
+    if (saved) {
+        document.getElementById('posUid').value      = saved.u || '';
+        document.getElementById('posPassword').value = saved.p || '';
+        document.getElementById('posRememberMe').checked = true;
+    }
+}
+
+// ── Session persistence (survives tab navigation, cleared on explicit logout) ──
+var _SESSION_KEY = 'pos_session';
+function _saveSession() {
+    try {
+        sessionStorage.setItem(_SESSION_KEY, JSON.stringify({
+            token: posToken, user: posUser, services: posServices,
+            missing: posMissing, authMethod: posAuthMethod,
+            oidcTokens: posOidcTokens, samlData: posSamlData
+        }));
+    } catch(e) {}
+}
+function _clearSession() {
+    try { sessionStorage.removeItem(_SESSION_KEY); } catch(e) {}
+}
+function _restoreSession() {
+    try {
+        var s = JSON.parse(sessionStorage.getItem(_SESSION_KEY));
+        if (!s || !s.token || !s.user) return false;
+        posToken = s.token; posUser = s.user; posServices = s.services || [];
+        posMissing = s.missing || []; posAuthMethod = s.authMethod || '';
+        posOidcTokens = s.oidcTokens || null; posSamlData = s.samlData || null;
+        showPosDashboard({user: posUser, services: posServices, missing: posMissing});
+        return true;
+    } catch(e) { return false; }
+}
+
+document.addEventListener('DOMContentLoaded', function() {
+    posLoadAdServer();
+    if (!_restoreSession()) { _autoFill(); }
+});
+
+// ── Keycloak login (Direct Access Grant — no redirect) ────────────
+function posLoginKeycloak() {
+    var uid = document.getElementById('posUid').value.trim();
+    var password = document.getElementById('posPassword').value;
+    var errEl = document.getElementById('posLoginError');
+    var btn = document.getElementById('posKcBtn');
+    if (!uid || !password) { errEl.textContent = 'Enter AD User ID and password above, then click Keycloak IDP.'; errEl.style.display = ''; return; }
+    errEl.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Authenticating via Keycloak IDP...';
+
+    fetch('/api/pos/kc-direct-login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({uid: uid, password: password}),
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        btn.disabled = false; btn.textContent = 'Login via Keycloak IDP';
+        if (!data.ok) {
+            errEl.textContent = data.error || 'Keycloak authentication failed'; errEl.style.display = '';
+            return;
+        }
+        posToken = data.token;
+        posUser = data.user;
+        posServices = data.services || [];
+        posAuthMethod = 'keycloak';
+        posOidcTokens = data.oidc || null;
+        var all5 = ['API','CMD','DB','FILE','MSG'];
+        posMissing = all5.filter(function(s) { return posServices.indexOf(s) < 0; });
+        showPosDashboard({user: posUser, services: posServices, missing: posMissing});
+    })
+    .catch(function(err) {
+        btn.disabled = false; btn.textContent = 'Login via Keycloak IDP';
+        errEl.textContent = 'Connection error: ' + err; errEl.style.display = '';
+    });
+}
+
+// ── SAML login (Direct — server-side SP-initiated SSO, no redirect) ──
+function posLoginSaml() {
+    var uid = document.getElementById('posUid').value.trim();
+    var password = document.getElementById('posPassword').value;
+    var errEl = document.getElementById('posLoginError');
+    var btn = document.getElementById('posSamlBtn');
+    if (!uid || !password) { errEl.textContent = 'Enter AD User ID and password above, then click SAML login.'; errEl.style.display = ''; return; }
+    errEl.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Authenticating via Keycloak SAML...';
+
+    fetch('/api/pos/saml-direct-login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({uid: uid, password: password}),
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        btn.disabled = false; btn.textContent = 'Login via Keycloak IDP (SAML)';
+        if (!data.ok) {
+            errEl.textContent = data.error || 'SAML authentication failed'; errEl.style.display = '';
+            return;
+        }
+        posToken = data.token;
+        posUser = data.user;
+        posServices = data.services || [];
+        posAuthMethod = 'saml';
+        posSamlData = data.saml || null;
+        var all5 = ['API','CMD','DB','FILE','MSG'];
+        posMissing = all5.filter(function(s) { return posServices.indexOf(s) < 0; });
+        showPosDashboard({user: posUser, services: posServices, missing: posMissing});
+    })
+    .catch(function(err) {
+        btn.disabled = false; btn.textContent = 'Login via Keycloak IDP (SAML)';
+        errEl.textContent = 'Connection error: ' + err; errEl.style.display = '';
+    });
+}
+
+// ── Check for Keycloak / SAML callback on page load ───────────────
+(function() {
+    // Check URL fragment for saml_auth data (returned from SAML ACS)
+    var hash = window.location.hash;
+    if (hash && hash.indexOf('#saml_auth=') === 0) {
+        var b64 = hash.substring('#saml_auth='.length);
+        while (b64.length % 4) b64 += '=';
+        try {
+            var data = JSON.parse(atob(b64.replace(/-/g,'+').replace(/_/g,'/')));
+            if (data.ok) {
+                posToken = data.token;
+                posUser = data.user;
+                posServices = data.services || [];
+                posAuthMethod = 'saml';
+                posSamlData = data.saml || null;
+                var all5 = ['API','CMD','DB','FILE','MSG'];
+                posMissing = all5.filter(function(s) { return posServices.indexOf(s) < 0; });
+                history.replaceState(null, '', '/app/pos');
+                showPosDashboard({user: posUser, services: posServices, missing: posMissing});
+                return;
+            }
+        } catch(e) {}
+        history.replaceState(null, '', '/app/pos');
+    }
+    // Check for SAML error in query params
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('saml_error')) {
+        var errEl = document.getElementById('posLoginError');
+        errEl.textContent = 'SAML login failed: ' + params.get('saml_error');
+        errEl.style.display = '';
+        history.replaceState(null, '', '/app/pos');
+        return;
+    }
+    if (params.get('saml_logout')) {
+        history.replaceState(null, '', '/app/pos');
+        return;
+    }
+    // Check URL fragment for kc_auth data (returned from OIDC callback)
+    if (hash && hash.indexOf('#kc_auth=') === 0) {
+        var b64 = hash.substring('#kc_auth='.length);
+        // Restore base64 padding
+        while (b64.length % 4) b64 += '=';
+        try {
+            var data = JSON.parse(atob(b64.replace(/-/g,'+').replace(/_/g,'/')));
+            if (data.ok) {
+                posToken = data.token;
+                posUser = data.user;
+                posServices = data.services || [];
+                posAuthMethod = 'keycloak';
+                posOidcTokens = data.oidc || null;
+                var all5 = ['API','CMD','DB','FILE','MSG'];
+                posMissing = all5.filter(function(s) { return posServices.indexOf(s) < 0; });
+                // Clean URL
+                history.replaceState(null, '', '/app/pos');
+                showPosDashboard({user: posUser, services: posServices, missing: posMissing});
+                return;
+            }
+        } catch(e) {}
+        history.replaceState(null, '', '/app/pos');
+    }
+    // Check for Keycloak error in query params
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('kc_error')) {
+        var errEl = document.getElementById('posLoginError');
+        errEl.textContent = 'Keycloak login failed: ' + params.get('kc_error');
+        errEl.style.display = '';
+        history.replaceState(null, '', '/app/pos');
+    }
+})();
+
+// ── Gateway helper ──────────────────────────────────────────────────
+function gwCall(message) {
+    return fetch('/api/gateway-msg', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({message: message}),
+    }).then(function(r) { return r.json(); });
+}
+
+function flowLine(prefix, text, cls) {
+    return '<div class="pos-flow-step"><span class="pos-flow-svc">[' + prefix + ']</span> <span class="' + (cls||'') + '">' + text + '</span></div>';
+}
+
+// ── Tab switching ───────────────────────────────────────────────────
+function posTab(tab) {
+    document.querySelectorAll('.pos-tab').forEach(function(t) { t.classList.remove('active'); });
+    document.querySelectorAll('.pos-tab-content').forEach(function(c) { c.classList.remove('active'); });
+    var tabMap = {catalog:'posTabCatalog', order:'posTabOrder', history:'posTabHistory', monitor:'posTabMonitor', tokens:'posTabTokens', saml:'posTabSaml'};
+    var btnLabels = {catalog:'Parts Catalog', order:'Place Order', history:'Order History', monitor:'Service Monitor', tokens:'OIDC Tokens', saml:'SAML Assertion'};
+    if (tabMap[tab]) document.getElementById(tabMap[tab]).classList.add('active');
+    document.querySelectorAll('.pos-tab').forEach(function(t) {
+        if (t.textContent.trim() === btnLabels[tab]) t.classList.add('active');
+    });
+    // Tokens tab has no service requirement
+    if (tab === 'tokens') { posRenderTokens(); return; }
+    if (tab === 'saml') { posRenderSaml(); return; }
+    // Check service access for this tab
+    var tabReqs = {catalog: ['DB'], order: ['API','CMD','DB','FILE','MSG'], history: ['DB'], monitor: []};
+    var reqs = tabReqs[tab] || [];
+    var missingForTab = reqs.filter(function(s) { return !posHasSvc(s); });
+    if (missingForTab.length > 0) {
+        posShowTabDenied(tab, reqs, missingForTab);
+        return;
+    }
+    // Auto-load on tab switch
+    if (tab === 'catalog' && posParts.length === 0) posLoadCatalog();
+    if (tab === 'history') posLoadOrders();
+    if (tab === 'monitor') posCheckHealth();
+}
+
+function posShowTabDenied(tab, required, missing) {
+    var tabMap = {catalog:'posTabCatalog', order:'posTabOrder', history:'posTabHistory', monitor:'posTabMonitor'};
+    var tabNames = {catalog:'Parts Catalog', order:'Place Order', history:'Order History', monitor:'Service Monitor'};
+    var container = document.getElementById(tabMap[tab]);
+    if (!container) return;
+    var granted = required.filter(function(s) { return posHasSvc(s); });
+    var html = '<div style="background:#fef2f2;border:2px solid #fecaca;border-radius:10px;padding:28px;text-align:center;margin:20px 0;">'
+        + '<div style="font-size:2.5em;font-weight:900;color:#dc2626;margin-bottom:4px;">⚠</div>'
+        + '<h3 style="color:#991b1b;margin:0 0 8px 0;">Service Access Required</h3>'
+        + '<p style="color:#64748b;font-size:0.9em;margin-bottom:16px;"><strong>' + tabNames[tab] + '</strong> requires backend services that your account does not have access to.</p>'
+        + '<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-bottom:16px;">';
+    required.forEach(function(svc) {
+        if (missing.indexOf(svc) >= 0) {
+            html += '<span style="padding:6px 14px;border-radius:6px;font-weight:700;font-size:0.85em;background:#fef2f2;color:#991b1b;border:1px dashed #fca5a5;">' + svc + ' — Not Authorized</span>';
+        } else {
+            html += '<span style="padding:6px 14px;border-radius:6px;font-weight:700;font-size:0.85em;background:#dcfce7;color:#166534;">' + svc + ' ✓</span>';
+        }
+    });
+    html += '</div>'
+        + '<p style="color:#94a3b8;font-size:0.82em;">Contact your AD administrator to request the missing service group memberships.</p>'
+        + '<div style="font-size:0.8em;color:#94a3b8;margin-top:8px;">Your AD Groups: <strong>' + ((posUser||{}).groups || []).join(', ') + '</strong></div>'
+        + '</div>';
+    container.innerHTML = html;
+}
+
+// ── Login ───────────────────────────────────────────────────────────
+var posAdHost = '';
+var posAdPort = 389;
+var posAdSsl = false;
+
+function posAdLabel() {
+    var host = posAdHost || (document.getElementById('posAdServer') || {}).value || 'AD server';
+    return (posAdSsl ? 'ldaps' : 'ldap') + '://' + host + ':' + posAdPort;
+}
+
+function posLoadAdServer() {
+    fetch('/api/ad-config')
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+            var cfg = data.config || {};
+            posAdHost = cfg.server || '';
+            posAdPort = cfg.port || 389;
+            posAdSsl = !!cfg.use_ssl;
+            var el = document.getElementById('posAdServer');
+            if (el && !el.value) el.value = posAdHost;
+            var portEl = document.getElementById('posAdPortInput');
+            if (portEl && !portEl.value) portEl.value = posAdPort;
+            var flow = document.getElementById('posAuthFlowBar');
+            if (flow && flow.style.display !== 'none' && typeof showPosDashboard === 'function' && posUser) {
+                showPosDashboard({user: posUser, services: posServices, missing: posMissing});
+            }
+        })
+        .catch(function() {});
+}
+
+function posSaveAdServer() {
+    var el = document.getElementById('posAdServer');
+    var msg = document.getElementById('posAdSaveMsg');
+    var btn = document.getElementById('posAdSaveBtn');
+    var server = (el.value || '').trim();
+    var portEl = document.getElementById('posAdPortInput');
+    var port = parseInt(portEl && portEl.value, 10) || posAdPort || 389;
+    if (!server) {
+        msg.style.color = '#dc2626';
+        msg.textContent = 'Enter the AD server address.';
+        return;
+    }
+    btn.disabled = true;
+    msg.style.color = '#0f766e';
+    msg.textContent = 'Saving…';
+    fetch('/api/ad-config', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({server: server, port: port})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        btn.disabled = false;
+        if (!data.ok) {
+            msg.style.color = '#dc2626';
+            msg.textContent = data.error || 'Save failed.';
+            return;
+        }
+        posAdHost = data.server || server;
+        posAdPort = port;
+        msg.style.color = '#059669';
+        msg.textContent = 'Saved. Stored in ' + ((data.propagated || []).join(', ') || 'AD config') + '.';
+    })
+    .catch(function(e) {
+        btn.disabled = false;
+        msg.style.color = '#dc2626';
+        msg.textContent = 'Network error: ' + e.message;
+    });
+}
+
+function posLogin() {
+    var uid = document.getElementById('posUid').value.trim();
+    var password = document.getElementById('posPassword').value;
+    var errEl = document.getElementById('posLoginError');
+    var btn = document.getElementById('posLoginBtn');
+    if (!uid || !password) { errEl.textContent = 'User ID and password are required.'; errEl.style.display = ''; return; }
+    errEl.style.display = 'none';
+    btn.disabled = true;
+    btn.textContent = 'Authenticating against AD...';
+
+    fetch('/api/ad-login', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({uid: uid, password: password}),
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        btn.disabled = false; btn.textContent = 'Login via AD';
+        if (!data.ok) {
+            errEl.textContent = data.error || 'AD authentication failed'; errEl.style.display = '';
+            return;
+        }
+        posToken = data.token;
+        posUser = data.user;
+        posServices = data.services || [];
+        posAuthMethod = 'ad';
+        if (document.getElementById('posRememberMe').checked) {
+            _saveCredentials(uid, password);
+        } else {
+            _clearCredentials();
+        }
+        // Go straight to dashboard — show granted vs missing services there
+        var all5 = ['API','CMD','DB','FILE','MSG'];
+        posMissing = all5.filter(function(s) { return posServices.indexOf(s) < 0; });
+        showPosDashboard({user: posUser, services: posServices, missing: posMissing});
+    })
+    .catch(function(err) {
+        btn.disabled = false; btn.textContent = 'Login via AD';
+        errEl.textContent = 'Connection error: ' + err; errEl.style.display = '';
+    });
+}
+
+function showPosDenied(data) {
+    document.getElementById('posLoginPanel').style.display = 'none';
+    document.getElementById('posDashboardPanel').style.display = 'none';
+    document.getElementById('posDeniedPanel').style.display = '';
+    document.getElementById('posDeniedUser').textContent = (posUser ? posUser.display_name || posUser.uid : 'User');
+    var all5 = ['API','CMD','DB','FILE','MSG'], missing = data.missing || [], html = '';
+    all5.forEach(function(svc) {
+        html += missing.indexOf(svc) >= 0
+            ? '<span class="svc-tag missing">' + svc + ' (missing)</span>'
+            : '<span class="svc-tag granted">' + svc + '</span>';
+    });
+    document.getElementById('posDeniedServices').innerHTML = html;
+    document.getElementById('posDeniedGroups').textContent = posUser ? (posUser.groups || []).join(', ') : 'None';
+    document.getElementById('posNavUser').textContent = posUser ? posUser.display_name || posUser.uid : '';
+    document.getElementById('posNavUser').style.display = '';
+    document.getElementById('posLogoutBtn').style.display = '';
+}
+
+function posHasSvc(svc) { return posServices.indexOf(svc) >= 0; }
+function posHasAll(arr) { return arr.every(function(s) { return posHasSvc(s); }); }
+
+function showPosDashboard(data) {
+    document.getElementById('posLoginPanel').style.display = 'none';
+    document.getElementById('posDeniedPanel').style.display = 'none';
+    document.getElementById('posDashboardPanel').style.display = '';
+    if (window.ccReveal) window.ccReveal(document.getElementById('posDashboardPanel'));
+    // Always land on UC selector
+    document.getElementById('posUcSelector').style.display = '';
+    document.getElementById('posUc3Panel').style.display = 'none';
+    document.getElementById('posUc4Panel').style.display = 'none';
+    uc3Reset();
+    var user = data.user || posUser || {};
+    var svcs = data.services || posServices;
+    var missing = data.missing || posMissing;
+    document.getElementById('posWelcome').textContent = 'Welcome, ' + (user.display_name || user.uid || 'User');
+    document.getElementById('posUserInfo').textContent = (user.email || '') + (user.department ? ' | ' + user.department : '') + (user.title ? ' | ' + user.title : '');
+    // Show granted (green) and missing (red) service chips
+    var all5 = ['API','CMD','DB','FILE','MSG'];
+    var stripHtml = '';
+    all5.forEach(function(svc) {
+        if (svcs.indexOf(svc) >= 0) {
+            stripHtml += '<span class="pos-svc-chip">' + svc + '</span>';
+        } else {
+            stripHtml += '<span class="pos-svc-chip" style="background:#fef2f2;color:#dc2626;border:1px dashed #fca5a5;">' + svc + ' ✗</span>';
+        }
+    });
+    document.getElementById('posSvcStrip').innerHTML = stripHtml;
+    document.getElementById('posNavUser').textContent = user.display_name || user.uid || '';
+    document.getElementById('posNavUser').style.display = '';
+    document.getElementById('posLogoutBtn').style.display = '';
+    // Auth method badge
+    var badge = document.getElementById('posAuthBadge');
+    if (posAuthMethod === 'saml') {
+        badge.textContent = 'Keycloak SAML';
+        badge.style.background = 'rgba(124,58,237,0.3)';
+        badge.style.color = '#c4b5fd';
+        badge.style.display = '';
+    } else if (posAuthMethod === 'keycloak') {
+        badge.textContent = 'Keycloak OIDC';
+        badge.style.background = 'rgba(29,78,216,0.3)';
+        badge.style.color = '#93c5fd';
+        badge.style.display = '';
+    } else {
+        badge.textContent = 'AD Direct';
+        badge.style.background = 'rgba(220,38,38,0.3)';
+        badge.style.color = '#fca5a5';
+        badge.style.display = '';
+    }
+    // Auth flow info bar
+    var flowBar = document.getElementById('posAuthFlowBar');
+    var flowText = document.getElementById('posAuthFlowText');
+    if (posAuthMethod === 'saml') {
+        flowText.innerHTML = '<strong style="color:#7c3aed;">SAML 2.0 SP-Initiated SSO</strong> — '
+            + 'CopilotAgent (SP) → Keycloak IDP (https://localhost:8543) → AD/LDAP (' + posAdLabel() + ') → SAML Assertion → groups mapped to services';
+    } else if (posAuthMethod === 'keycloak') {
+        flowText.innerHTML = '<strong style="color:#1d4ed8;">OIDC Direct Access Grant (Password Grant)</strong> — '
+            + 'CopilotAgent → Keycloak IDP (https://localhost:8543) → AD/LDAP (' + posAdLabel() + ') → JWT issued → groups mapped to services';
+    } else {
+        flowText.innerHTML = '<strong style="color:#dc2626;">AD Direct LDAP Bind</strong> — '
+            + 'CopilotAgent → AD Server (' + posAdLabel() + ') → LDAP bind + group lookup → SSO token issued → groups mapped to services';
+    }
+    flowBar.style.display = '';
+    // Show OIDC Tokens tab for Keycloak OIDC logins
+    var tokenTab = document.getElementById('posTokenTab');
+    tokenTab.style.display = (posAuthMethod === 'keycloak' && posOidcTokens) ? '' : 'none';
+    // Show SAML Assertion tab for SAML logins
+    var samlTab = document.getElementById('posSamlTab');
+    samlTab.style.display = (posAuthMethod === 'saml' && posSamlData) ? '' : 'none';
+    // AD login still has the internal SSO token. Show that panel without the OIDC fields.
+    var adSso = document.getElementById('posAdSsoPanel');
+    if (adSso) adSso.style.display = (posAuthMethod === 'ad' && posToken) ? '' : 'none';
+    var hasAuthDebug = (posAuthMethod === 'keycloak' && posOidcTokens)
+        || (posAuthMethod === 'saml' && posSamlData)
+        || (posAuthMethod === 'ad' && posToken);
+    document.getElementById('posAuthDebug').style.display = hasAuthDebug ? '' : 'none';
+    if (posAuthMethod === 'keycloak' && posOidcTokens) posRenderTokens();
+    if (posAuthMethod === 'saml' && posSamlData) posRenderSaml();
+    if (posAuthMethod === 'ad' && posToken) posRenderAdSso();
+    posDashTab('agent');
+    _saveSession();
+}
+
+function posUpdateTabAccess() {
+    // Tab → required services mapping
+    var tabReqs = {catalog: ['DB'], order: ['API','CMD','DB','FILE','MSG'], history: ['DB'], monitor: []};
+    document.querySelectorAll('.pos-tab').forEach(function(btn) {
+        var label = btn.textContent.trim();
+        var tabKey = label === 'Parts Catalog' ? 'catalog' : label === 'Place Order' ? 'order' : label === 'Order History' ? 'history' : 'monitor';
+        var reqs = tabReqs[tabKey] || [];
+        var missingForTab = reqs.filter(function(s) { return !posHasSvc(s); });
+        if (missingForTab.length > 0) {
+            btn.style.opacity = '0.5';
+            btn.title = 'Requires: ' + missingForTab.join(', ');
+        } else {
+            btn.style.opacity = '1';
+            btn.title = '';
+        }
+    });
+}
+
+function posLogout() {
+    _clearSession();
+    posToken = ''; posUser = null; posServices = []; posMissing = []; posParts = []; posCart = []; posAuthMethod = ''; posOidcTokens = null; posSamlData = null;
+    document.getElementById('posAuthBadge').style.display = 'none';
+    document.getElementById('posAuthFlowBar').style.display = 'none';
+    document.getElementById('posTokenTab').style.display = 'none';
+    document.getElementById('posSamlTab').style.display = 'none';
+    document.getElementById('posAuthDebug').style.display = 'none';
+    var adSsoPanel = document.getElementById('posAdSsoPanel');
+    if (adSsoPanel) adSsoPanel.style.display = 'none';
+    posDashTab('agent');
+    document.getElementById('posLoginPanel').style.display = '';
+    document.getElementById('posDeniedPanel').style.display = 'none';
+    document.getElementById('posDashboardPanel').style.display = 'none';
+    document.getElementById('posNavUser').style.display = 'none';
+    document.getElementById('posLogoutBtn').style.display = 'none';
+    if (!_loadSaved()) {
+        document.getElementById('posPassword').value = '';
+        document.getElementById('posUid').value = '';
+    }
+    document.getElementById('posLoginError').style.display = 'none';
+}
+
+// ── Parts Catalog ───────────────────────────────────────────────────
+function posLoadCatalog() {
+    var loading = document.getElementById('posCatalogLoading');
+    var tbl = document.getElementById('posCatalogTable');
+    var flowEl = document.getElementById('posCatalogFlow');
+    loading.style.display = ''; tbl.style.display = 'none';
+    loading.textContent = 'Querying DB:SELECT * FROM parts_inventory ...';
+    flowEl.style.display = ''; flowEl.innerHTML = flowLine('DB', 'Sending: SELECT * FROM parts_inventory', 'pos-flow-svc');
+
+    gwCall('DB:SELECT * FROM parts_inventory').then(function(data) {
+        var rows = (data.body && data.body.rows) || [];
+        var eng = data._engine || {};
+        flowEl.innerHTML += flowLine('GW', 'Engine: ' + (eng.hostname || '?') + ' | Status: ' + data.status + ' | Rows: ' + rows.length, data.ok ? 'pos-flow-ok' : 'pos-flow-err');
+        posParts = rows;
+        if (rows.length === 0) {
+            loading.textContent = 'No parts found.'; return;
+        }
+        loading.style.display = 'none'; tbl.style.display = '';
+        var html = '<table class="pos-table"><thead><tr><th>Part #</th><th>Name</th><th>Category</th><th>Qty</th><th>Price</th><th>Status</th><th>Location</th><th></th></tr></thead><tbody>';
+        rows.forEach(function(p, i) {
+            var cls = (p.quantity <= p.min_quantity) ? 'pos-stock-low' : 'pos-stock-ok';
+            html += '<tr>'
+                + '<td style="font-weight:600;">' + (p.part_number||'') + '</td>'
+                + '<td>' + (p.name||'') + '</td>'
+                + '<td>' + (p.category||'') + '</td>'
+                + '<td class="' + cls + '">' + p.quantity + '</td>'
+                + '<td>$' + parseFloat(p.unit_price||0).toFixed(2) + '</td>'
+                + '<td>' + (p.status||'') + '</td>'
+                + '<td>' + (p.location||'') + '</td>'
+                + '<td><button onclick="posAddToCart(' + i + ')" style="background:var(--pos-accent);color:#fff;border:none;border-radius:4px;padding:4px 10px;cursor:pointer;font-size:0.82em;font-weight:600;">Add</button></td>'
+                + '</tr>';
+        });
+        html += '</tbody></table>';
+        tbl.innerHTML = html;
+        posRenderOrderParts();
+    }).catch(function(err) {
+        loading.textContent = 'Error: ' + err;
+        flowEl.innerHTML += flowLine('ERR', err, 'pos-flow-err');
+    });
+}
+
+// ── Cart ────────────────────────────────────────────────────────────
+function posAddToCart(partIdx) {
+    var part = posParts[partIdx];
+    if (!part) return;
+    var existing = posCart.find(function(c) { return c.part_number === part.part_number; });
+    if (existing) { existing.qty += 1; }
+    else { posCart.push({part_number: part.part_number, name: part.name, unit_price: parseFloat(part.unit_price||0), qty: 1, part_id: part.id}); }
+    posRenderCart();
+}
+
+function posRemoveFromCart(idx) {
+    posCart.splice(idx, 1);
+    posRenderCart();
+}
+
+function posRenderCart() {
+    var el = document.getElementById('posCartItems');
+    var totalEl = document.getElementById('posCartTotal');
+    var btn = document.getElementById('posPlaceOrderBtn');
+    if (posCart.length === 0) {
+        el.innerHTML = '<p style="color:#94a3b8;font-size:0.88em;">Cart is empty</p>';
+        totalEl.textContent = '0.00'; btn.disabled = true; return;
+    }
+    var total = 0, html = '';
+    posCart.forEach(function(item, i) {
+        var line = item.qty * item.unit_price;
+        total += line;
+        html += '<div class="pos-cart-item">'
+            + '<div><strong>' + item.name + '</strong><br><span style="font-size:0.82em;color:#64748b;">' + item.part_number + ' x' + item.qty + '</span></div>'
+            + '<div style="display:flex;align-items:center;gap:8px;">'
+            + '<span style="font-weight:700;">$' + line.toFixed(2) + '</span>'
+            + '<button onclick="posRemoveFromCart(' + i + ')" style="background:none;border:none;color:#dc2626;cursor:pointer;font-size:1.1em;font-weight:700;">x</button>'
+            + '</div></div>';
+    });
+    el.innerHTML = html;
+    totalEl.textContent = total.toFixed(2);
+    btn.disabled = false;
+}
+
+function posRenderOrderParts() {
+    var el = document.getElementById('posOrderParts');
+    if (posParts.length === 0) { el.innerHTML = '<p style="color:#64748b;font-size:0.88em;">No parts loaded.</p>'; return; }
+    var html = '<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;">';
+    posParts.forEach(function(p, i) {
+        html += '<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;padding:12px;">'
+            + '<div style="font-weight:700;font-size:0.88em;">' + (p.name||'') + '</div>'
+            + '<div style="font-size:0.78em;color:#64748b;">' + (p.part_number||'') + ' | $' + parseFloat(p.unit_price||0).toFixed(2) + '</div>'
+            + '<div style="font-size:0.78em;color:' + (p.quantity <= p.min_quantity ? '#dc2626' : '#166534') + ';font-weight:600;">Stock: ' + p.quantity + '</div>'
+            + '<button onclick="posAddToCart(' + i + ')" style="margin-top:6px;width:100%;background:var(--pos-accent);color:#fff;border:none;border-radius:4px;padding:6px;cursor:pointer;font-weight:600;font-size:0.82em;">Add to Cart</button>'
+            + '</div>';
+    });
+    html += '</div>';
+    el.innerHTML = html;
+}
+
+// ── Place Order ─────────────────────────────────────────────────────
+function posPlaceOrder() {
+    if (posCart.length === 0) return;
+    var btn = document.getElementById('posPlaceOrderBtn');
+    var flowEl = document.getElementById('posOrderFlow');
+    var resultEl = document.getElementById('posOrderResult');
+    btn.disabled = true; btn.textContent = 'Processing...';
+    flowEl.style.display = ''; flowEl.innerHTML = '';
+    resultEl.style.display = 'none';
+
+    var items = posCart.map(function(c) { return {part_id: c.part_id, quantity: c.qty}; });
+    var notes = document.getElementById('posOrderNotes').value.trim() || 'Order from CopilotAgent';
+    var total = posCart.reduce(function(s, c) { return s + c.qty * c.unit_price; }, 0);
+    var userEmail = (posUser||{}).email || (posUser||{}).uid || 'unknown';
+
+    // Step 1: Create order via /api/orders (DB insert + stock validation + commit)
+    flowEl.innerHTML += flowLine('DB', 'Creating order via API (stock check + insert + commit)...', 'pos-flow-svc');
+    fetch('/api/orders', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + posToken},
+        body: JSON.stringify({items: items, notes: notes}),
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(orderData) {
+        if (!orderData.ok) {
+            flowEl.innerHTML += flowLine('DB', 'Order failed: ' + (orderData.error || 'Unknown error'), 'pos-flow-err');
+            btn.disabled = false; btn.textContent = 'Place Order'; return;
+        }
+        var orderNum = orderData.order_number;
+        var orderTotal = orderData.total || total;
+        flowEl.innerHTML += flowLine('DB', 'Order ' + orderNum + ' created ($' + parseFloat(orderTotal).toFixed(2) + ', ' + orderData.items + ' items)', 'pos-flow-ok');
+
+        // Step 2: Send notification via MSG
+        flowEl.innerHTML += flowLine('MSG', 'Sending order notification...', 'pos-flow-svc');
+        return gwCall('MSG:POST /api/send {"queue":"outbound","body":"NEW ORDER: ' + orderNum + ' by ' + userEmail + ' ($' + parseFloat(orderTotal).toFixed(2) + ')","priority":"normal"}').then(function(msgData) {
+            flowEl.innerHTML += flowLine('MSG', 'Notification sent to outbound queue', (msgData.ok) ? 'pos-flow-ok' : 'pos-flow-err');
+
+            // Step 3: Generate pick list via CMD
+            flowEl.innerHTML += flowLine('CMD', 'Generating pick list...', 'pos-flow-svc');
+            return gwCall('CMD:echo "PICK LIST: ' + orderNum + ' — ' + items.length + ' item(s) — Total: $' + parseFloat(orderTotal).toFixed(2) + '"').then(function(cmdData) {
+                flowEl.innerHTML += flowLine('CMD', 'Pick list generated', (cmdData.ok) ? 'pos-flow-ok' : 'pos-flow-err');
+
+                // Step 4: Save order document via FILE
+                flowEl.innerHTML += flowLine('FILE', 'Saving order document...', 'pos-flow-svc');
+                var fileContent = 'Order: ' + orderNum + '\\nUser: ' + userEmail + '\\nTotal: $' + parseFloat(orderTotal).toFixed(2) + '\\nItems: ' + items.length + '\\nDate: ' + new Date().toISOString();
+                return gwCall('FILE:POST /api/upload {"filename":"' + orderNum + '.txt","content":"' + fileContent + '"}').then(function(fileData) {
+                    flowEl.innerHTML += flowLine('FILE', 'Order document saved as ' + orderNum + '.txt', (fileData.ok) ? 'pos-flow-ok' : 'pos-flow-err');
+
+                    // Done — all 5 services called
+                    flowEl.innerHTML += flowLine('ALL', 'Order pipeline complete — all 5 services used', 'pos-flow-ok');
+                    btn.disabled = false; btn.textContent = 'Place Order';
+                    resultEl.style.display = '';
+                    resultEl.innerHTML = '<div style="background:#dcfce7;border:1px solid #bbf7d0;border-radius:8px;padding:14px;text-align:center;">'
+                        + '<div style="font-weight:800;font-size:1.1em;color:#166534;">Order Placed Successfully</div>'
+                        + '<div style="font-size:0.88em;color:#166534;margin-top:4px;">Order #' + orderNum + ' | $' + parseFloat(orderTotal).toFixed(2) + '</div>'
+                        + '<div style="font-size:0.78em;color:#64748b;margin-top:4px;">DB (insert) → MSG (notify) → CMD (pick list) → FILE (document)</div>'
+                        + '</div>';
+                    posCart = [];
+                    posRenderCart();
+                });
+            });
+        });
+    }).catch(function(err) {
+        flowEl.innerHTML += flowLine('ERR', 'Pipeline error: ' + err, 'pos-flow-err');
+        btn.disabled = false; btn.textContent = 'Place Order';
+    });
+}
+
+// ── Order History ───────────────────────────────────────────────────
+function posLoadOrders() {
+    var loading = document.getElementById('posOrdersLoading');
+    var list = document.getElementById('posOrdersList');
+    var flowEl = document.getElementById('posOrdersFlow');
+    loading.style.display = ''; list.style.display = 'none';
+    loading.textContent = 'Querying orders from DB...';
+    flowEl.style.display = ''; flowEl.innerHTML = flowLine('DB', 'SELECT * FROM parts_orders ORDER BY created_at DESC LIMIT 20', 'pos-flow-svc');
+
+    var userEmail = (posUser||{}).email || (posUser||{}).uid || '%';
+    gwCall("DB:SELECT * FROM parts_orders WHERE user_email LIKE '%" + userEmail.split('@')[0] + "%' ORDER BY created_at DESC LIMIT 20").then(function(data) {
+        var rows = (data.body && data.body.rows) || [];
+        var eng = data._engine || {};
+        flowEl.innerHTML += flowLine('GW', 'Engine: ' + (eng.hostname||'?') + ' | Rows: ' + rows.length, data.ok ? 'pos-flow-ok' : 'pos-flow-err');
+
+        if (rows.length === 0) {
+            loading.textContent = 'No orders found. Place an order first!'; return;
+        }
+        loading.style.display = 'none'; list.style.display = '';
+        var html = '';
+        rows.forEach(function(o) {
+            var statusColor = o.status === 'pending' ? '#f59e0b' : o.status === 'completed' ? '#16a34a' : '#64748b';
+            html += '<div class="pos-order-card">'
+                + '<div style="display:flex;justify-content:space-between;align-items:center;">'
+                + '<div><strong style="font-size:0.95em;">' + (o.order_number||'N/A') + '</strong>'
+                + '<span style="margin-left:10px;padding:2px 8px;border-radius:4px;font-size:0.78em;font-weight:700;background:' + statusColor + '22;color:' + statusColor + ';">' + (o.status||'?') + '</span></div>'
+                + '<div style="font-weight:700;color:var(--pos-accent);">$' + parseFloat(o.total_amount||0).toFixed(2) + '</div>'
+                + '</div>'
+                + '<div style="font-size:0.82em;color:#64748b;margin-top:4px;">' + (o.user_email||'') + ' | ' + (o.created_at||'') + (o.notes ? ' | ' + o.notes : '') + '</div>'
+                + '</div>';
+        });
+        list.innerHTML = html;
+    }).catch(function(err) {
+        loading.textContent = 'Error: ' + err;
+        flowEl.innerHTML += flowLine('ERR', err, 'pos-flow-err');
+    });
+}
+
+// ── Service Monitor ─────────────────────────────────────────────────
+function posCheckHealth() {
+    var el = document.getElementById('posHealthList');
+    var checks = [
+        {prefix: 'API', message: 'API:/health', label: 'REST API Service (port 9393)'},
+        {prefix: 'CMD', message: 'CMD:/health', label: 'CmdLine Service (port 9083)'},
+        {prefix: 'DB',  message: 'DB:SELECT 1 as ping', label: 'DB Service — MariaDB (port 3308)'},
+        {prefix: 'MSG', message: 'MSG:status', label: 'MSG Queue Service (port 9085)'},
+        {prefix: 'FILE', message: 'FILE:list', label: 'File Storage Service (port 9088)'},
+    ];
+    el.innerHTML = '';
+    checks.forEach(function(c) {
+        el.innerHTML += '<div class="pos-health-row" id="posHealth_' + c.prefix + '">'
+            + '<div class="pos-health-dot checking"></div>'
+            + '<div style="flex:1;"><strong>' + c.prefix + '</strong> — ' + c.label + '</div>'
+            + '<div style="font-size:0.82em;color:#64748b;">Checking...</div>'
+            + '</div>';
+    });
+
+    checks.forEach(function(c) {
+        var t0 = Date.now();
+        gwCall(c.message).then(function(data) {
+            var ms = Date.now() - t0;
+            var row = document.getElementById('posHealth_' + c.prefix);
+            var ok = data.ok && data.status === 200;
+            var eng = data._engine || {};
+            row.innerHTML = '<div class="pos-health-dot ' + (ok ? 'up' : 'down') + '"></div>'
+                + '<div style="flex:1;"><strong>' + c.prefix + '</strong> — ' + c.label + '</div>'
+                + '<div style="font-size:0.82em;color:#64748b;">'
+                + (ok ? '<span style="color:#16a34a;font-weight:700;">HEALTHY</span>' : '<span style="color:#dc2626;font-weight:700;">DOWN</span>')
+                + ' | ' + ms + 'ms'
+                + ' | Engine: ' + (eng.hostname || 'N/A')
+                + '</div>';
+        }).catch(function(err) {
+            var row = document.getElementById('posHealth_' + c.prefix);
+            row.innerHTML = '<div class="pos-health-dot down"></div>'
+                + '<div style="flex:1;"><strong>' + c.prefix + '</strong> — ' + c.label + '</div>'
+                + '<div style="font-size:0.82em;color:#dc2626;">ERROR: ' + err + '</div>';
+        });
+    });
+}
+
+// ── OIDC Token Collapsible Sections ────────────────────────────────
+function posToggleSection(hdr) {
+    var body = hdr.nextElementSibling;
+    var chevron = hdr.querySelector('.pos-chevron');
+    if (body.style.display === 'none') {
+        body.style.display = '';
+        chevron.style.transform = 'rotate(180deg)';
+        hdr.style.borderBottom = 'none';
+    } else {
+        body.style.display = 'none';
+        chevron.style.transform = 'rotate(0deg)';
+        hdr.style.borderBottom = '';
+    }
+}
+
+// ── OIDC Token Display ─────────────────────────────────────────────
+function posDecodeJwt(token) {
+    if (!token) return null;
+    var parts = token.split('.');
+    if (parts.length < 2) return null;
+    try {
+        var b64 = parts[1].replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        return JSON.parse(atob(b64));
+    } catch(e) { return null; }
+}
+
+function posDecodeJwtHeader(token) {
+    if (!token) return null;
+    var parts = token.split('.');
+    if (parts.length < 1) return null;
+    try {
+        var b64 = parts[0].replace(/-/g, '+').replace(/_/g, '/');
+        while (b64.length % 4) b64 += '=';
+        return JSON.parse(atob(b64));
+    } catch(e) { return null; }
+}
+
+function posFormatSsoToken(token) {
+    var ssoRaw = token || '(none)';
+    var ssoDecoded = '(unable to decode)';
+    if (token) {
+        try {
+            var ssoParts = token.split('.');
+            var ssoB64 = ssoParts[0].replace(/-/g, '+').replace(/_/g, '/');
+            while (ssoB64.length % 4) ssoB64 += '=';
+            ssoDecoded = JSON.stringify(JSON.parse(atob(ssoB64)), null, 2);
+        } catch(e) { ssoDecoded = '(unable to decode: ' + e.message + ')'; }
+    }
+    return '<div style="margin-bottom:8px;font-weight:700;font-size:1.05em;color:#1d4ed8;">Raw Token</div>'
+        + '<div style="background:#f8fafc;padding:10px;border-radius:6px;max-height:80px;overflow-y:auto;color:#475569;">' + ssoRaw + '</div>'
+        + '<div style="margin-top:12px;font-weight:700;font-size:1.05em;color:#16a34a;">Decoded Payload</div>'
+        + '<pre style="background:#1e293b;color:#4ade80;padding:12px;border-radius:8px;font-size:0.82em;max-height:200px;overflow:auto;margin:4px 0 0;white-space:pre-wrap;">' + ssoDecoded + '</pre>';
+}
+
+function posRenderAdSso() {
+    var el = document.getElementById('posAdSsoTokenRaw');
+    if (el) el.innerHTML = posFormatSsoToken(posToken);
+}
+
+function posRenderTokens() {
+    if (!posOidcTokens) return;
+
+    document.getElementById('posSsoTokenRaw').innerHTML = posFormatSsoToken(posToken);
+
+    // Raw tokens
+    document.getElementById('posAccessTokenRaw').textContent = posOidcTokens.access_token || '(none)';
+    document.getElementById('posIdTokenRaw').textContent = posOidcTokens.id_token || '(none)';
+    document.getElementById('posRefreshTokenRaw').textContent = posOidcTokens.refresh_token || '(none)';
+
+    // Decoded access token
+    var atHeader = posDecodeJwtHeader(posOidcTokens.access_token);
+    var atPayload = posDecodeJwt(posOidcTokens.access_token);
+    var atDecoded = '';
+    if (atHeader) atDecoded += '// ── Header ──\n' + JSON.stringify(atHeader, null, 2) + '\n\n';
+    if (atPayload) {
+        atDecoded += '// ── Payload ──\n' + JSON.stringify(atPayload, null, 2);
+        if (atPayload.exp) atDecoded += '\n\n// exp: ' + new Date(atPayload.exp * 1000).toLocaleString();
+        if (atPayload.iat) atDecoded += '\n// iat: ' + new Date(atPayload.iat * 1000).toLocaleString();
+    }
+    document.getElementById('posAccessTokenDecoded').textContent = atDecoded || '(unable to decode)';
+
+    // Decoded ID token
+    var idHeader = posDecodeJwtHeader(posOidcTokens.id_token);
+    var idPayload = posDecodeJwt(posOidcTokens.id_token);
+    var idDecoded = '';
+    if (idHeader) idDecoded += '// ── Header ──\n' + JSON.stringify(idHeader, null, 2) + '\n\n';
+    if (idPayload) {
+        idDecoded += '// ── Payload ──\n' + JSON.stringify(idPayload, null, 2);
+        if (idPayload.exp) idDecoded += '\n\n// exp: ' + new Date(idPayload.exp * 1000).toLocaleString();
+        if (idPayload.auth_time) idDecoded += '\n// auth_time: ' + new Date(idPayload.auth_time * 1000).toLocaleString();
+    }
+    document.getElementById('posIdTokenDecoded').textContent = idDecoded || '(unable to decode)';
+
+    // Session info
+    var sessionHtml = '<table style="width:100%;font-size:0.88em;">';
+    sessionHtml += '<tr><td style="padding:4px 8px;color:#64748b;">Token Type</td><td style="padding:4px 8px;font-weight:600;">' + (posOidcTokens.token_type || 'N/A') + '</td></tr>';
+    sessionHtml += '<tr><td style="padding:4px 8px;color:#64748b;">Expires In</td><td style="padding:4px 8px;font-weight:600;">' + (posOidcTokens.expires_in || 0) + 's</td></tr>';
+    sessionHtml += '<tr><td style="padding:4px 8px;color:#64748b;">Scope</td><td style="padding:4px 8px;font-weight:600;">' + (posOidcTokens.scope || 'N/A') + '</td></tr>';
+    sessionHtml += '<tr><td style="padding:4px 8px;color:#64748b;">Session State</td><td style="padding:4px 8px;font-weight:600;font-family:monospace;font-size:0.9em;">' + (posOidcTokens.session_state || 'N/A') + '</td></tr>';
+    sessionHtml += '<tr><td style="padding:4px 8px;color:#64748b;">Auth Method</td><td style="padding:4px 8px;font-weight:600;">' + posAuthMethod + '</td></tr>';
+    sessionHtml += '<tr><td style="padding:4px 8px;color:#64748b;">User</td><td style="padding:4px 8px;font-weight:600;">' + ((posUser||{}).display_name || (posUser||{}).uid || 'N/A') + '</td></tr>';
+    sessionHtml += '<tr><td style="padding:4px 8px;color:#64748b;">Services</td><td style="padding:4px 8px;font-weight:600;">' + (posServices||[]).join(', ') + '</td></tr>';
+    sessionHtml += '</table>';
+    document.getElementById('posOidcSessionInfo').innerHTML = sessionHtml;
+}
+
+// ── SAML Assertion Rendering ────────────────────────────────────────
+function posRenderSaml() {
+    if (!posSamlData) return;
+    var s = posSamlData;
+
+    // 1. Assertion Summary
+    var sumHtml = '<table style="width:100%;border-collapse:collapse;">';
+    sumHtml += '<tr><td style="padding:5px 10px;color:#7c3aed;font-weight:600;width:160px;">Issuer</td><td style="padding:5px 10px;font-family:monospace;font-size:0.9em;">' + (s.issuer || 'N/A') + '</td></tr>';
+    sumHtml += '<tr style="background:#faf5ff;"><td style="padding:5px 10px;color:#7c3aed;font-weight:600;">NameID</td><td style="padding:5px 10px;font-weight:700;">' + (s.name_id || 'N/A') + '</td></tr>';
+    sumHtml += '<tr><td style="padding:5px 10px;color:#7c3aed;font-weight:600;">NameID Format</td><td style="padding:5px 10px;font-family:monospace;font-size:0.82em;">' + (s.name_id_format || 'N/A') + '</td></tr>';
+    sumHtml += '<tr style="background:#faf5ff;"><td style="padding:5px 10px;color:#7c3aed;font-weight:600;">Session Index</td><td style="padding:5px 10px;font-family:monospace;font-size:0.82em;">' + (s.session_index || 'N/A') + '</td></tr>';
+    sumHtml += '<tr><td style="padding:5px 10px;color:#7c3aed;font-weight:600;">AuthnInstant</td><td style="padding:5px 10px;">' + (s.authn_instant || 'N/A') + '</td></tr>';
+    sumHtml += '<tr style="background:#faf5ff;"><td style="padding:5px 10px;color:#7c3aed;font-weight:600;">Audience</td><td style="padding:5px 10px;font-family:monospace;font-size:0.9em;">' + (s.audience || 'N/A') + '</td></tr>';
+    sumHtml += '<tr><td style="padding:5px 10px;color:#7c3aed;font-weight:600;">Auth Method</td><td style="padding:5px 10px;font-weight:700;color:#7c3aed;">SAML 2.0</td></tr>';
+    sumHtml += '<tr style="background:#faf5ff;"><td style="padding:5px 10px;color:#7c3aed;font-weight:600;">Services</td><td style="padding:5px 10px;font-weight:600;">' + (posServices||[]).join(', ') + '</td></tr>';
+    sumHtml += '</table>';
+    document.getElementById('posSamlSummary').innerHTML = sumHtml;
+
+    // 2. SSO Token
+    var ssoRaw = posToken || '(none)';
+    var ssoDecoded = '(unable to decode)';
+    if (posToken) {
+        try {
+            var ssoParts = posToken.split('.');
+            var ssoB64 = ssoParts[0].replace(/-/g, '+').replace(/_/g, '/');
+            while (ssoB64.length % 4) ssoB64 += '=';
+            ssoDecoded = JSON.stringify(JSON.parse(atob(ssoB64)), null, 2);
+        } catch(e) { ssoDecoded = '(error: ' + e.message + ')'; }
+    }
+    document.getElementById('posSamlSsoToken').innerHTML =
+        '<div style="margin-bottom:8px;font-weight:700;color:#7c3aed;">Raw SSO Token</div>'
+        + '<div style="background:#f8fafc;padding:10px;border-radius:6px;max-height:80px;overflow-y:auto;font-family:monospace;font-size:0.75em;color:#475569;">' + ssoRaw + '</div>'
+        + '<div style="margin-top:12px;font-weight:700;color:#16a34a;">Decoded Payload</div>'
+        + '<pre style="background:#1e293b;color:#4ade80;padding:12px;border-radius:8px;font-size:0.82em;max-height:200px;overflow:auto;white-space:pre-wrap;">' + ssoDecoded + '</pre>';
+
+    // 3. SAML Attributes
+    var attrs = s.attributes || {};
+    var attrKeys = Object.keys(attrs);
+    var attrHtml = '<table style="width:100%;border-collapse:collapse;">';
+    attrHtml += '<tr style="background:#faf5ff;border-bottom:2px solid #c4b5fd;"><th style="padding:6px 10px;text-align:left;color:#7c3aed;">Attribute</th><th style="padding:6px 10px;text-align:left;color:#7c3aed;">Value</th></tr>';
+    if (!attrKeys.length) {
+        attrHtml += '<tr><td colspan="2" style="padding:10px;color:#94a3b8;text-align:center;">No attributes in assertion</td></tr>';
+    } else {
+        attrKeys.forEach(function(key, i) {
+            var val = attrs[key];
+            var valStr = Array.isArray(val) ? val.join(', ') : String(val);
+            var bg = i % 2 ? 'background:#faf5ff;' : '';
+            attrHtml += '<tr style="' + bg + 'border-bottom:1px solid #f0f4f8;"><td style="padding:5px 10px;font-weight:600;">' + key + '</td><td style="padding:5px 10px;font-family:monospace;font-size:0.88em;">' + valStr + '</td></tr>';
+        });
+    }
+    attrHtml += '</table>';
+    document.getElementById('posSamlAttributes').innerHTML = attrHtml;
+
+    // 4. Conditions & Auth Context
+    var condHtml = '<table style="width:100%;border-collapse:collapse;">';
+    condHtml += '<tr><td style="padding:5px 10px;color:#7c3aed;font-weight:600;width:160px;">NotBefore</td><td style="padding:5px 10px;">' + (s.not_before || 'N/A') + '</td></tr>';
+    condHtml += '<tr style="background:#faf5ff;"><td style="padding:5px 10px;color:#7c3aed;font-weight:600;">NotOnOrAfter</td><td style="padding:5px 10px;">' + (s.not_on_or_after || 'N/A') + '</td></tr>';
+    condHtml += '<tr><td style="padding:5px 10px;color:#7c3aed;font-weight:600;">Audience</td><td style="padding:5px 10px;font-family:monospace;font-size:0.9em;">' + (s.audience || 'N/A') + '</td></tr>';
+    condHtml += '<tr style="background:#faf5ff;"><td style="padding:5px 10px;color:#7c3aed;font-weight:600;">Session Index</td><td style="padding:5px 10px;font-family:monospace;font-size:0.82em;">' + (s.session_index || 'N/A') + '</td></tr>';
+    condHtml += '<tr><td style="padding:5px 10px;color:#7c3aed;font-weight:600;">AuthnInstant</td><td style="padding:5px 10px;">' + (s.authn_instant || 'N/A') + '</td></tr>';
+    condHtml += '</table>';
+    document.getElementById('posSamlConditions').innerHTML = condHtml;
+
+    // 5. Raw SAML Response XML
+    var rawXml = s.raw_xml || '(not available)';
+    // Basic XML pretty-print (indent tags)
+    try {
+        rawXml = rawXml.replace(/></g, '>\n<');
+    } catch(e) {}
+    document.getElementById('posSamlRawXml').textContent = rawXml;
+}
+
+// ── Auth Debug toggle ────────────────────────────────────────────────
+function posToggleAuthDebug() {
+    var body = document.getElementById('posAuthDebugBody');
+    var chevron = document.getElementById('posAuthDebugChevron');
+    var open = body.style.display !== 'none';
+    body.style.display = open ? 'none' : '';
+    if (chevron) chevron.textContent = open ? '▶' : '▼';
+}
+
+// ── UC selector ──────────────────────────────────────────────────────
+function posShowUc(uc) {
+    document.getElementById('posUcSelector').style.display = 'none';
+    document.getElementById('posUc3Panel').style.display = 'none';
+    document.getElementById('posUc4Panel').style.display = 'none';
+    var shown = null;
+    if (uc === 'uc3') {
+        shown = document.getElementById('posUc3Panel');
+        shown.style.display = '';
+        uc3LoadParts();
+    } else if (uc === 'uc4') {
+        shown = document.getElementById('posUc4Panel');
+        shown.style.display = '';
+        uc4LoadParts();
+    }
+    if (window.ccReveal) window.ccReveal(shown);
+}
+
+function posHideUc() {
+    document.getElementById('posUc3Panel').style.display = 'none';
+    document.getElementById('posUc4Panel').style.display = 'none';
+    var selector = document.getElementById('posUcSelector');
+    selector.style.display = '';
+    if (window.ccReveal) window.ccReveal(selector);
+    uc3Reset();
+    uc4Reset();
+}
+
+// ── UC3 Supplier Change Copilot ──────────────────────────────────────
+function _renderReactTrace(steps) {
+    var html = '';
+    (steps || []).forEach(function(s) {
+        if (s.type === 'thought') {
+            html += '<div style="margin:3px 0;color:#7c3aed;font-size:0.88em;"><span style="font-weight:700;">💭 Thought:</span> ' + s.text + '</div>';
+        } else if (s.type === 'action') {
+            var p = s.params ? Object.entries(s.params).map(function(e){return e[0]+'='+JSON.stringify(e[1]);}).join(', ') : '';
+            html += '<div style="margin:3px 0;color:#1d4ed8;font-size:0.88em;"><span style="font-weight:700;">⚡ Action:</span> <span style="background:#eff6ff;padding:1px 4px;border-radius:3px;">' + s.tool + '</span>(' + p + ')</div>';
+        } else if (s.type === 'observation') {
+            html += '<div style="margin:3px 0;color:#16a34a;font-size:0.88em;padding-left:10px;border-left:2px solid #86efac;"><span style="font-weight:700;">👁 Obs [' + s.tool + ']:</span> ' + s.text + '</div>';
+        } else if (s.type === 'hitl') {
+            var col = s.risk_level === 'HIGH' ? '#dc2626' : '#d97706';
+            html += '<div style="margin:4px 0;color:' + col + ';font-weight:700;font-size:0.88em;padding:3px 7px;background:#fef3c7;border-radius:4px;">🛑 HITL: ' + s.text + '</div>';
+        }
+    });
+    return html || '<span style="color:#94a3b8;font-size:0.88em;">No steps recorded</span>';
+}
+
+function uc3Reset() {
+    // Render last run card before clearing (if a gather was done)
+    if (uc3LastRunData && document.getElementById('uc3Results').style.display !== 'none') {
+        var d = uc3LastRunData;
+        var riskColor = d.risk_level === 'LOW' ? '#16a34a' : d.risk_level === 'MEDIUM' ? '#d97706' : '#dc2626';
+        var riskBg    = d.risk_level === 'LOW' ? '#dcfce7' : d.risk_level === 'MEDIUM' ? '#fef3c7' : '#fee2e2';
+        var decLabel  = d.decision === 'auto' ? 'Auto (LOW risk)' : d.decision === 'approved' ? 'Approved' : d.decision === 'rejected' ? 'Rejected' : 'Pending';
+        var decColor  = (d.decision === 'approved' || d.decision === 'auto') ? '#16a34a' : d.decision === 'rejected' ? '#dc2626' : '#94a3b8';
+        var header = '<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #e2e8f0;">'
+            + '<div><div style="font-size:0.72em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;">Part</div>'
+            + '<strong style="font-size:0.95em;">' + (d.part_number || '—') + '</strong>'
+            + (d.part_name ? '<span style="color:#475569;font-size:0.85em;"> — ' + d.part_name + '</span>' : '') + '</div>'
+            + '<div><div style="font-size:0.72em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;">New Supplier</div>'
+            + '<strong style="font-size:0.95em;">' + (d.new_supplier || '—') + '</strong></div>'
+            + '<div><div style="font-size:0.72em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;">Risk</div>'
+            + '<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-weight:700;font-size:0.88em;background:' + riskBg + ';color:' + riskColor + ';">' + (d.risk_level || '—') + '</span></div>'
+            + '<div><div style="font-size:0.72em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;">Decision</div>'
+            + '<strong style="font-size:0.95em;color:' + decColor + ';">' + decLabel + '</strong></div>'
+            + '<div style="margin-left:auto;"><div style="font-size:0.72em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;">Run at</div>'
+            + '<span style="font-size:0.82em;color:#64748b;">' + (d.ts || '') + '</span></div>'
+            + '</div>';
+        var trace = '<div style="font-size:0.78em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;">ReAct Loop</div>'
+            + '<div style="font-family:monospace;background:#f1f5f9;border-radius:6px;padding:10px 12px;max-height:280px;overflow-y:auto;">'
+            + _renderReactTrace(d.steps) + '</div>';
+        document.getElementById('uc3LastRunCard').innerHTML = header + trace;
+        document.getElementById('uc3LastRun').style.display = '';
+    }
+    var partSel = document.getElementById('uc3PartNum');
+    var supSel  = document.getElementById('uc3NewSupplier');
+    if (partSel) partSel.selectedIndex = 0;
+    if (supSel)  { supSel.innerHTML = '<option value="">Select a part first</option>'; supSel.disabled = true; supSel.removeAttribute('data-last'); }
+    var primaryNote = document.getElementById('uc3PrimaryNote');
+    if (primaryNote) primaryNote.textContent = '';
+    document.getElementById('uc3Results').style.display = 'none';
+    document.getElementById('uc3GatherError').style.display = 'none';
+    document.getElementById('uc3ResultBanner').style.display = 'none';
+    document.getElementById('uc3GatherBtn').disabled = false;
+    uc3SessionId = '';
+}
+
+function uc3LoadParts() {
+    var sel = document.getElementById('uc3PartNum');
+    if (!sel) return;
+    if (posParts && posParts.length > 0) {
+        sel.innerHTML = '<option value="">-- Select Part --</option>';
+        posParts.forEach(function(p) {
+            var opt = document.createElement('option');
+            opt.value = p.part_number;
+            opt.textContent = p.part_number + ' — ' + (p.name || '');
+            sel.appendChild(opt);
+        });
+        return;
+    }
+    sel.innerHTML = '<option value="">Loading parts…</option>';
+    fetch('/api/uc3/parts', {
+        headers: {'Authorization': 'Bearer ' + posToken}
+    }).then(function(r) { return r.json(); }).then(function(data) {
+        var rows = data.rows || [];
+        posParts = rows;
+        sel.innerHTML = '<option value="">-- Select Part --</option>';
+        if (rows.length === 0) { sel.innerHTML = '<option value="">No parts found</option>'; return; }
+        rows.forEach(function(p) {
+            var opt = document.createElement('option');
+            opt.value = p.part_number;
+            opt.textContent = p.part_number + ' — ' + (p.name || '');
+            sel.appendChild(opt);
+        });
+    }).catch(function() {
+        sel.innerHTML = '<option value="">Failed to load parts</option>';
+    });
+}
+
+function uc3OnSupplierChange() {
+    var supSel = document.getElementById('uc3NewSupplier');
+    var errEl = document.getElementById('uc3GatherError');
+    if (!supSel) return;
+    var opt = supSel.options[supSel.selectedIndex];
+    if (opt && opt.getAttribute('data-primary') === '1') {
+        var name = opt.getAttribute('data-name') || opt.textContent;
+        if (errEl) {
+            errEl.textContent = name + ' is already the primary supplier. It stays in the list so you can see it. Choose one of the other suppliers.';
+            errEl.style.display = 'block';
+        }
+        supSel.value = supSel.getAttribute('data-last') || '';
+        return;
+    }
+    if (opt && opt.value) supSel.setAttribute('data-last', opt.value);
+    if (errEl && errEl.textContent.indexOf('already the primary supplier') !== -1) errEl.style.display = 'none';
+}
+
+function uc3LoadSuppliers(partNum) {
+    var supSel = document.getElementById('uc3NewSupplier');
+    var note = document.getElementById('uc3PrimaryNote');
+    if (!partNum) {
+        supSel.innerHTML = '<option value="">Select a part first</option>';
+        supSel.disabled = true;
+        supSel.removeAttribute('data-last');
+        if (note) note.textContent = '';
+        return;
+    }
+    supSel.innerHTML = '<option value="">Loading suppliers...</option>';
+    supSel.disabled = true;
+    supSel.removeAttribute('data-last');
+    if (note) note.textContent = 'Loading the supplier list…';
+    fetch('/api/uc3/suppliers?part_number=' + encodeURIComponent(partNum), {
+        headers: {'Authorization': 'Bearer ' + posToken}
+    }).then(function(r) { return r.json().then(function(data) { return {status: r.status, data: data}; }); }).then(function(res) {
+        var data = res.data || {};
+        if (!data.ok) {
+            supSel.innerHTML = '<option value="">' + (data.error || ('Supplier lookup failed (' + res.status + ')')) + '</option>';
+            supSel.disabled = true;
+            if (note) note.textContent = data.error || 'Supplier lookup failed. This is not a revoked user.';
+            return;
+        }
+        supSel.innerHTML = '<option value="">-- Select Supplier --</option>';
+        var suppliers = data.suppliers || [];
+        var firstAlternative = '';
+        var primaryName = '';
+        suppliers.forEach(function(s) {
+            var opt = document.createElement('option');
+            var name = (typeof s === 'string') ? s : (s.supplier_name || s.name || JSON.stringify(s));
+            var flag = (typeof s === 'object') ? s.is_primary : 0;
+            var isCurrent = flag == 1 || flag === true || flag === '1';
+            opt.value = name;
+            opt.setAttribute('data-name', name);
+            opt.textContent = isCurrent ? name + ' — already primary' : name;
+            if (isCurrent) {
+                opt.setAttribute('data-primary', '1');
+                primaryName = name;
+            } else if (name && !firstAlternative) {
+                firstAlternative = name;
+            }
+            supSel.appendChild(opt);
+        });
+        supSel.disabled = suppliers.length === 0;
+        if (suppliers.length === 0) {
+            supSel.innerHTML = '<option value="">No qualified suppliers</option>';
+            if (note) note.textContent = 'No qualified supplier is linked to this part.';
+            return;
+        }
+        if (firstAlternative) {
+            supSel.value = firstAlternative;
+            supSel.setAttribute('data-last', firstAlternative);
+        } else {
+            supSel.selectedIndex = 0;
+        }
+        if (note) {
+            note.textContent = primaryName
+                ? 'Current primary stays in the list: ' + primaryName + '. Open the menu to see every supplier.'
+                : 'Every qualified supplier for this part is in the list.';
+        }
+    }).catch(function() {
+        supSel.innerHTML = '<option value="">Error loading suppliers</option>';
+        supSel.disabled = false;
+        if (note) note.textContent = 'The supplier request did not finish.';
+    });
+}
+
+function uc3Gather() {
+    var partNumber = document.getElementById('uc3PartNum').value.trim();
+    var newSupplier = document.getElementById('uc3NewSupplier').value.trim();
+    var errEl = document.getElementById('uc3GatherError');
+
+    if (!partNumber || !newSupplier) {
+        errEl.textContent = 'Part Number and New Supplier are required.';
+        errEl.style.display = '';
+        return;
+    }
+    errEl.style.display = 'none';
+
+    var btn = document.getElementById('uc3GatherBtn');
+    btn.disabled = true;
+    btn.textContent = 'Gathering…';
+
+    var userEmail = (posUser && posUser.email) ? posUser.email : 'unknown@yellowholeorg.com';
+    var userGroups = (posUser && posUser.groups) ? posUser.groups : [];
+
+    fetch('/api/uc3/gather', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + posToken},
+        body: JSON.stringify({part_number: partNumber, new_supplier: newSupplier, user_email: userEmail, user_groups: userGroups})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        btn.textContent = 'Gather & Assess';
+        if (!data.ok) {
+            errEl.textContent = data.error || 'Gather failed.';
+            errEl.style.display = '';
+            btn.disabled = false;
+            return;
+        }
+        uc3SessionId = data.session_id || '';
+        uc3RenderResults(data);
+    })
+    .catch(function(e) {
+        btn.textContent = 'Gather & Assess';
+        btn.disabled = false;
+        errEl.textContent = 'Network error: ' + e.message;
+        errEl.style.display = '';
+    });
+}
+
+function uc3RenderTrace(steps, userEmail) {
+    document.getElementById('uc3TraceUser').textContent = userEmail || '';
+    var html = '';
+    (steps || []).forEach(function(s) {
+        if (s.type === 'thought') {
+            html += '<div style="margin:4px 0;color:#7c3aed;"><span style="font-weight:700;">💭 Thought:</span> ' + s.text + '</div>';
+        } else if (s.type === 'action') {
+            var p = s.params ? Object.entries(s.params).map(function(e){return e[0]+'='+JSON.stringify(e[1]);}).join(', ') : '';
+            html += '<div style="margin:4px 0;color:#1d4ed8;"><span style="font-weight:700;">⚡ Action:</span> <span style="background:#eff6ff;padding:1px 5px;border-radius:3px;">' + s.tool + '</span>(' + p + ')</div>';
+        } else if (s.type === 'observation') {
+            html += '<div style="margin:4px 0;color:#16a34a;padding-left:12px;border-left:2px solid #86efac;"><span style="font-weight:700;">👁 Obs [' + s.tool + ']:</span> ' + s.text + '</div>';
+        } else if (s.type === 'hitl') {
+            var col = s.risk_level === 'HIGH' ? '#dc2626' : '#d97706';
+            html += '<div style="margin:6px 0;color:' + col + ';font-weight:700;padding:4px 8px;background:#fef3c7;border-radius:4px;">🛑 HITL: ' + s.text + '</div>';
+        }
+    });
+    document.getElementById('uc3Trace').innerHTML = html || '<span style="color:#94a3b8;">No steps recorded</span>';
+}
+
+function uc3RenderResults(data) {
+    uc3RenderTrace(data.steps, (posUser && posUser.email) ? posUser.email : '');
+    // Part Info
+    var part = data.part || {};
+    var partHtml = '<table style="width:100%;border-collapse:collapse;">';
+    ['part_number','name','category','description','unit_price','status'].forEach(function(k) {
+        if (part[k] !== undefined && part[k] !== null) {
+            partHtml += '<tr style="border-bottom:1px solid #f0f4f8;">'
+                + '<td style="padding:5px 10px;font-weight:600;color:#7c3aed;width:140px;">' + k.replace(/_/g,' ') + '</td>'
+                + '<td style="padding:5px 10px;font-family:monospace;font-size:0.9em;">' + part[k] + '</td></tr>';
+        }
+    });
+    partHtml += '</table>';
+    document.getElementById('uc3PartInfo').innerHTML = partHtml || '<span style="color:#94a3b8;">No part data returned</span>';
+
+    // Qualified Suppliers
+    var qs = data.qualified_suppliers || [];
+    var qsHtml = '<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#faf5ff;border-bottom:2px solid #c4b5fd;">'
+        + '<th style="padding:6px 10px;text-align:left;color:#7c3aed;">Supplier</th>'
+        + '<th style="padding:6px 10px;text-align:left;color:#7c3aed;">Lead Time</th>'
+        + '<th style="padding:6px 10px;text-align:left;color:#7c3aed;">Unit Cost</th>'
+        + '</tr></thead><tbody>';
+    if (!qs.length) {
+        qsHtml += '<tr><td colspan="3" style="padding:10px;color:#ef4444;text-align:center;">No qualified suppliers found</td></tr>';
+    } else {
+        qs.forEach(function(s, i) {
+            var bg = i % 2 ? 'background:#faf5ff;' : '';
+            var name = typeof s === 'string' ? s : (s.supplier_name || s.name || JSON.stringify(s));
+            var lead = typeof s === 'object' ? (s.lead_time_days ? s.lead_time_days + ' days' : '—') : '—';
+            var cost = typeof s === 'object' ? (s.unit_price ? '$' + s.unit_price : '—') : '—';
+            qsHtml += '<tr style="' + bg + 'border-bottom:1px solid #f0f4f8;">'
+                + '<td style="padding:5px 10px;font-weight:600;">' + name + '</td>'
+                + '<td style="padding:5px 10px;">' + lead + '</td>'
+                + '<td style="padding:5px 10px;">' + cost + '</td></tr>';
+        });
+    }
+    qsHtml += '</tbody></table>';
+    document.getElementById('uc3QsTable').innerHTML = qsHtml;
+
+    // Where Used
+    var wu = data.where_used || [];
+    var wuHtml = '<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#fff7ed;border-bottom:2px solid #fed7aa;">'
+        + '<th style="padding:6px 10px;text-align:left;color:#ea580c;">Product / BOM</th></tr></thead><tbody>';
+    if (!wu.length) {
+        wuHtml += '<tr><td style="padding:10px;color:#94a3b8;text-align:center;">Not used in any products</td></tr>';
+    } else {
+        wu.forEach(function(p, i) {
+            var bg = i % 2 ? 'background:#fff7ed;' : '';
+            var name = typeof p === 'string' ? p : (p.product_name || p.name || JSON.stringify(p));
+            wuHtml += '<tr style="' + bg + 'border-bottom:1px solid #f0f4f8;">'
+                + '<td style="padding:5px 10px;">' + name + '</td></tr>';
+        });
+    }
+    wuHtml += '</tbody></table>';
+    document.getElementById('uc3WuTable').innerHTML = wuHtml;
+
+    // Risk badge
+    var risk = data.risk_level || 'LOW';
+    var reason = data.risk_reason || '';
+    var riskColor = risk === 'LOW' ? '#16a34a' : risk === 'MEDIUM' ? '#d97706' : '#dc2626';
+    var riskBg    = risk === 'LOW' ? '#dcfce7' : risk === 'MEDIUM' ? '#fef3c7' : '#fee2e2';
+    document.getElementById('uc3RiskBadge').innerHTML =
+        '<span style="display:inline-block;padding:4px 14px;border-radius:20px;font-weight:700;font-size:1.1em;background:' + riskBg + ';color:' + riskColor + ';">' + risk + '</span>'
+        + ' <span style="color:#475569;font-size:0.95em;">' + reason + '</span>';
+
+    // HITL buttons — normally enabled on gather success (ordinary clicks; no force-enable)
+    var hitlPanel = document.getElementById('uc3HitlPanel');
+    var autoPanel = document.getElementById('uc3AutoPanel');
+    if (hitlPanel) {
+        hitlPanel.style.display = (risk !== 'LOW') ? '' : 'none';
+        if (risk !== 'LOW') {
+            ['uc3ApproveBtn', 'uc3RejectBtn'].forEach(function(id) {
+                var b = document.getElementById(id);
+                if (b) { b.disabled = false; b.removeAttribute('disabled'); }
+            });
+            hitlPanel.querySelectorAll('button').forEach(function(b) {
+                b.disabled = false;
+                b.removeAttribute('disabled');
+            });
+        }
+    }
+    if (autoPanel) autoPanel.style.display = (risk === 'LOW') ? '' : 'none';
+
+    // Show results area
+    document.getElementById('uc3Results').style.display = '';
+
+    // If LOW auto-proceed
+    if (data.auto_proceed && data.change_result) {
+        uc3ShowResult(true, data.change_result, 'auto');
+    }
+
+    // Snapshot for Last Run card (captured after gather; decision updated on execute)
+    uc3LastRunData = {
+        part_number: (data.part || {}).part_number || '',
+        part_name:   (data.part || {}).name || '',
+        new_supplier: document.getElementById('uc3NewSupplier').value || '',
+        risk_level:  data.risk_level  || '',
+        risk_reason: data.risk_reason || '',
+        steps:       data.steps || [],
+        decision:    data.auto_proceed ? 'auto' : 'pending',
+        change_result: data.change_result || null,
+        ts: new Date().toLocaleString()
+    };
+}
+
+function uc3Execute(decision) {
+    if (!uc3SessionId) return;
+    var errEl = document.getElementById('uc3ExecError');
+    var gatherErr = document.getElementById('uc3GatherError');
+    if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
+    if (gatherErr) gatherErr.style.display = 'none';
+    var panel = document.getElementById('uc3HitlPanel');
+    if (panel) panel.querySelectorAll('button').forEach(function(b) { b.disabled = true; });
+
+    fetch('/api/uc3/execute', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + posToken},
+        body: JSON.stringify({session_id: uc3SessionId, decision: decision})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (!data.ok) {
+            if (panel) panel.querySelectorAll('button').forEach(function(b) { b.disabled = false; });
+            if (errEl) {
+                errEl.textContent = data.error || 'Approve failed.';
+                errEl.style.display = 'block';
+            }
+            return;
+        }
+        uc3ShowResult(decision === 'approve', data.change_result, data.reason);
+        if (uc3LastRunData) {
+            uc3LastRunData.decision      = decision === 'approve' ? 'approved' : 'rejected';
+            uc3LastRunData.change_result = data.change_result || null;
+        }
+    })
+    .catch(function(e) {
+        if (panel) panel.querySelectorAll('button').forEach(function(b) { b.disabled = false; });
+        if (errEl) {
+            errEl.textContent = 'Network error: ' + e.message;
+            errEl.style.display = 'block';
+        }
+    });
+}
+
+// ── UC4 Parts Reorder ────────────────────────────────────────────────────────
+var uc4SessionId = '';
+var uc4LastRunData = null;
+
+function uc4LoadParts() {
+    var sel = document.getElementById('uc4PartNum');
+    if (!sel) return;
+    if (posParts && posParts.length > 0) {
+        sel.innerHTML = '<option value="">-- Select Part --</option>';
+        posParts.forEach(function(p) {
+            var opt = document.createElement('option');
+            opt.value = p.part_number;
+            opt.textContent = p.part_number + ' — ' + (p.name || '');
+            sel.appendChild(opt);
+        });
+        return;
+    }
+    sel.innerHTML = '<option value="">Loading parts…</option>';
+    fetch('/api/uc3/parts', {
+        headers: {'Authorization': 'Bearer ' + posToken}
+    }).then(function(r) { return r.json(); }).then(function(data) {
+        var rows = data.rows || [];
+        posParts = rows;
+        sel.innerHTML = '<option value="">-- Select Part --</option>';
+        if (rows.length === 0) { sel.innerHTML = '<option value="">No parts found</option>'; return; }
+        rows.forEach(function(p) {
+            var opt = document.createElement('option');
+            opt.value = p.part_number;
+            opt.textContent = p.part_number + ' — ' + (p.name || '');
+            sel.appendChild(opt);
+        });
+    }).catch(function() {
+        sel.innerHTML = '<option value="">Failed to load parts</option>';
+    });
+}
+
+function uc4Gather() {
+    var partNumber = document.getElementById('uc4PartNum').value.trim();
+    var quantity   = parseInt(document.getElementById('uc4Quantity').value, 10) || 1;
+    var errEl      = document.getElementById('uc4GatherError');
+
+    if (!partNumber) {
+        errEl.textContent = 'Part Number is required.';
+        errEl.style.display = '';
+        return;
+    }
+    errEl.style.display = 'none';
+
+    var btn = document.getElementById('uc4GatherBtn');
+    btn.disabled = true;
+    btn.textContent = 'Gathering…';
+
+    var userEmail  = (posUser && posUser.email)  ? posUser.email  : 'unknown@yellowholeorg.com';
+    var userGroups = (posUser && posUser.groups) ? posUser.groups : [];
+
+    fetch('/api/uc4/gather', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + posToken},
+        body: JSON.stringify({part_number: partNumber, quantity: quantity, user_email: userEmail, user_groups: userGroups})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        btn.textContent = 'Gather & Assess';
+        if (!data.ok) {
+            errEl.textContent = data.error || 'Gather failed.';
+            errEl.style.display = '';
+            btn.disabled = false;
+            return;
+        }
+        uc4SessionId = data.session_id || '';
+        uc4RenderResults(data);
+    })
+    .catch(function(e) {
+        btn.textContent = 'Gather & Assess';
+        btn.disabled = false;
+        errEl.textContent = 'Network error: ' + e.message;
+        errEl.style.display = '';
+    });
+}
+
+function uc4RenderResults(data) {
+    // Trace
+    document.getElementById('uc4TraceUser').textContent = (posUser && posUser.email) ? posUser.email : '';
+    var traceHtml = '';
+    (data.steps || []).forEach(function(s) {
+        if (s.type === 'thought') {
+            traceHtml += '<div style="margin:4px 0;color:#7c3aed;"><span style="font-weight:700;">💭 Thought:</span> ' + s.text + '</div>';
+        } else if (s.type === 'action') {
+            var p = s.params ? Object.entries(s.params).map(function(e){return e[0]+'='+JSON.stringify(e[1]);}).join(', ') : '';
+            traceHtml += '<div style="margin:4px 0;color:#1d4ed8;"><span style="font-weight:700;">⚡ Action:</span> <span style="background:#eff6ff;padding:1px 5px;border-radius:3px;">' + s.tool + '</span>(' + p + ')</div>';
+        } else if (s.type === 'observation') {
+            traceHtml += '<div style="margin:4px 0;color:#16a34a;padding-left:12px;border-left:2px solid #86efac;"><span style="font-weight:700;">👁 Obs [' + s.tool + ']:</span> ' + s.text + '</div>';
+        } else if (s.type === 'hitl') {
+            var col = s.risk_level === 'HIGH' ? '#dc2626' : '#d97706';
+            traceHtml += '<div style="margin:6px 0;color:' + col + ';font-weight:700;padding:4px 8px;background:#fef3c7;border-radius:4px;">🛑 HITL: ' + s.text + '</div>';
+        }
+    });
+    document.getElementById('uc4Trace').innerHTML = traceHtml || '<span style="color:#94a3b8;">No steps recorded</span>';
+
+    // Inventory info
+    var inv = data.inventory || {};
+    var invHtml = '<table style="width:100%;border-collapse:collapse;">';
+    ['part_number','part_name','stock_on_hand','stock_on_order','reorder_point','needs_reorder','unit_of_measure'].forEach(function(k) {
+        if (inv[k] !== undefined && inv[k] !== null) {
+            invHtml += '<tr style="border-bottom:1px solid #f0f4f8;">'
+                + '<td style="padding:5px 10px;font-weight:600;color:#1d4ed8;width:140px;">' + k.replace(/_/g,' ') + '</td>'
+                + '<td style="padding:5px 10px;font-family:monospace;font-size:0.9em;">' + inv[k] + '</td></tr>';
+        }
+    });
+    invHtml += '</table>';
+    document.getElementById('uc4InvInfo').innerHTML = invHtml || '<span style="color:#94a3b8;">No inventory data</span>';
+
+    // Dependencies
+    var deps = data.dependencies || [];
+    var depHtml = '<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#eff6ff;border-bottom:2px solid #bfdbfe;">'
+        + '<th style="padding:6px 10px;text-align:left;color:#1d4ed8;">Dependent Product</th></tr></thead><tbody>';
+    if (!deps.length) {
+        depHtml += '<tr><td style="padding:10px;color:#94a3b8;text-align:center;">No downstream dependencies</td></tr>';
+    } else {
+        deps.forEach(function(p, i) {
+            var bg   = i % 2 ? 'background:#eff6ff;' : '';
+            var name = typeof p === 'string' ? p : (p.product_name || p.name || JSON.stringify(p));
+            depHtml += '<tr style="' + bg + 'border-bottom:1px solid #f0f4f8;">'
+                + '<td style="padding:5px 10px;">' + name + '</td></tr>';
+        });
+    }
+    depHtml += '</tbody></table>';
+    document.getElementById('uc4DepTable').innerHTML = depHtml;
+
+    // Supplier options
+    var so = data.supplier_options || [];
+    var soHtml = '<table style="width:100%;border-collapse:collapse;"><thead><tr style="background:#eff6ff;border-bottom:2px solid #bfdbfe;">'
+        + '<th style="padding:6px 10px;text-align:left;color:#1d4ed8;">Supplier</th>'
+        + '<th style="padding:6px 10px;text-align:left;color:#1d4ed8;">Lead Time</th>'
+        + '<th style="padding:6px 10px;text-align:left;color:#1d4ed8;">Unit Price</th>'
+        + '<th style="padding:6px 10px;text-align:left;color:#1d4ed8;">Min Order</th>'
+        + '</tr></thead><tbody>';
+    if (!so.length) {
+        soHtml += '<tr><td colspan="4" style="padding:10px;color:#ef4444;text-align:center;">No supplier options found</td></tr>';
+    } else {
+        so.forEach(function(s, i) {
+            var isCurrent = (typeof s === 'object') && (s.is_primary == 1 || s.is_primary === true);
+            var bg   = isCurrent ? 'background:#fef3c7;' : (i % 2 ? 'background:#eff6ff;' : '');
+            var name = typeof s === 'string' ? s : (s.supplier_name || s.name || JSON.stringify(s));
+            var lead = typeof s === 'object' ? (s.lead_time_days ? s.lead_time_days + ' days' : '—') : '—';
+            var price = typeof s === 'object' ? (s.unit_price ? '$' + s.unit_price : '—') : '—';
+            var moq = typeof s === 'object' && s.min_order_qty ? s.min_order_qty : '—';
+            var nameCell = isCurrent
+                ? '<span style="font-weight:700;color:#92400e;">' + name + '</span>'
+                  + '&nbsp;<span style="background:#fbbf24;color:#78350f;border-radius:4px;padding:1px 6px;font-size:0.75em;font-weight:700;">current</span>'
+                : name;
+            soHtml += '<tr style="' + bg + 'border-bottom:1px solid #f0f4f8;">'
+                + '<td style="padding:5px 10px;font-weight:600;">' + nameCell + '</td>'
+                + '<td style="padding:5px 10px;">' + lead + '</td>'
+                + '<td style="padding:5px 10px;">' + price + '</td>'
+                + '<td style="padding:5px 10px;">' + moq + '</td></tr>';
+        });
+    }
+    soHtml += '</tbody></table>';
+    document.getElementById('uc4SoTable').innerHTML = soHtml;
+    var primary = null;
+    so.forEach(function(s) {
+        if (typeof s === 'object' && (s.is_primary == 1 || s.is_primary === true)) primary = s;
+    });
+    if (!primary && so.length && typeof so[0] === 'object') primary = so[0];
+    var minQty = primary ? parseInt(primary.min_order_qty, 10) : 0;
+    var qtyEl = document.getElementById('uc4Quantity');
+    if (minQty && qtyEl && (parseInt(qtyEl.value, 10) || 0) < minQty) {
+        qtyEl.value = minQty;
+        var note = document.getElementById('uc4GatherError');
+        if (note) {
+            note.style.color = '#92400e';
+            note.textContent = 'Quantity raised to the supplier minimum of ' + minQty + '.';
+            note.style.display = '';
+        }
+    }
+
+    // Risk badge
+    var risk   = data.risk_level  || 'LOW';
+    var reason = data.risk_reason || '';
+    var riskColor = risk === 'LOW' ? '#16a34a' : risk === 'MEDIUM' ? '#d97706' : '#dc2626';
+    var riskBg    = risk === 'LOW' ? '#dcfce7' : risk === 'MEDIUM' ? '#fef3c7' : '#fee2e2';
+    document.getElementById('uc4RiskBadge').innerHTML =
+        '<span style="display:inline-block;padding:4px 14px;border-radius:20px;font-weight:700;font-size:1.1em;background:' + riskBg + ';color:' + riskColor + ';">' + risk + '</span>'
+        + ' <span style="color:#475569;font-size:0.95em;">' + reason + '</span>';
+
+    var uc4Hitl = document.getElementById('uc4HitlPanel');
+    if (uc4Hitl) {
+        uc4Hitl.style.display = (risk !== 'LOW') ? '' : 'none';
+        if (risk !== 'LOW') {
+            ['uc4ApproveBtn', 'uc4RejectBtn'].forEach(function(id) {
+                var b = document.getElementById(id);
+                if (b) { b.disabled = false; b.removeAttribute('disabled'); }
+            });
+            uc4Hitl.querySelectorAll('button').forEach(function(b) {
+                b.disabled = false;
+                b.removeAttribute('disabled');
+            });
+        }
+    }
+    document.getElementById('uc4AutoPanel').style.display = (risk === 'LOW')  ? '' : 'none';
+
+    document.getElementById('uc4Results').style.display = '';
+
+    if (data.auto_proceed && data.reorder_result) {
+        uc4ShowResult(true, data.reorder_result, 'auto');
+    }
+
+    // Snapshot for Last Run card
+    uc4LastRunData = {
+        part_number:    (data.inventory || {}).part_number || document.getElementById('uc4PartNum').value || '',
+        part_name:      (data.inventory || {}).part_name  || '',
+        quantity:       document.getElementById('uc4Quantity').value || '',
+        risk_level:     data.risk_level  || '',
+        risk_reason:    data.risk_reason || '',
+        steps:          data.steps || [],
+        decision:       data.auto_proceed ? 'auto' : 'pending',
+        reorder_result: data.reorder_result || null,
+        ts: new Date().toLocaleString()
+    };
+}
+
+function uc4Execute(decision) {
+    if (!uc4SessionId) return;
+    var errEl = document.getElementById('uc4ExecError');
+    var gatherErr = document.getElementById('uc4GatherError');
+    if (errEl) { errEl.textContent = ''; errEl.style.display = 'none'; }
+    if (gatherErr) gatherErr.style.display = 'none';
+    var panel = document.getElementById('uc4HitlPanel');
+    if (panel) panel.querySelectorAll('button').forEach(function(b) { b.disabled = true; });
+    var qty = parseInt((document.getElementById('uc4Quantity') || {}).value, 10) || 1;
+
+    fetch('/api/uc4/execute', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json', 'Authorization': 'Bearer ' + posToken},
+        body: JSON.stringify({session_id: uc4SessionId, decision: decision, quantity: qty})
+    })
+    .then(function(r) { return r.json(); })
+    .then(function(data) {
+        if (!data.ok) {
+            if (panel) panel.querySelectorAll('button').forEach(function(b) { b.disabled = false; });
+            if (errEl) {
+                errEl.textContent = data.error || 'Approve failed.';
+                errEl.style.display = 'block';
+            }
+            return;
+        }
+        uc4ShowResult(decision === 'approve', data.reorder_result, data.reason);
+        if (data.order_note) {
+            var banner = document.getElementById('uc4ResultBanner');
+            if (banner) banner.insertAdjacentHTML('beforeend', '<div style="margin-top:8px;color:#92400e;font-weight:600;">' + data.order_note + '</div>');
+        }
+        if (uc4LastRunData) {
+            uc4LastRunData.decision       = decision === 'approve' ? 'approved' : 'rejected';
+            uc4LastRunData.reorder_result = data.reorder_result || null;
+        }
+    })
+    .catch(function(e) {
+        if (panel) panel.querySelectorAll('button').forEach(function(b) { b.disabled = false; });
+        if (errEl) {
+            errEl.textContent = 'Network error: ' + e.message;
+            errEl.style.display = 'block';
+        }
+    });
+}
+
+function uc4ShowResult(success, reorderResult, reason) {
+    document.getElementById('uc4HitlPanel').style.display = 'none';
+    var resultEl = document.getElementById('uc4ResultBanner');
+    var color = success ? '#16a34a' : '#dc2626';
+    var bg    = success ? '#dcfce7' : '#fee2e2';
+    var icon  = success ? '✓' : '✗';
+    var label = '';
+    if (reason === 'auto')       label = 'Reorder placed automatically (LOW risk)';
+    else if (reason === 'approved') label = 'Reorder approved and placed';
+    else if (reason === 'rejected') label = 'Reorder rejected — no order placed';
+    else label = success ? 'Reorder placed' : 'Reorder not placed';
+
+    var detail = '';
+    if (reorderResult && typeof reorderResult === 'object') {
+        var msg = reorderResult.message || reorderResult.msg || reorderResult.status || reorderResult.order_id || '';
+        if (msg) detail = '<div style="margin-top:8px;font-size:0.9em;color:#475569;">' + msg + '</div>';
+    }
+
+    resultEl.innerHTML = '<div style="padding:16px 20px;border-radius:10px;background:' + bg + ';border:2px solid ' + color + ';color:' + color + ';font-weight:700;font-size:1.05em;">'
+        + icon + ' ' + label + detail + '</div>';
+    resultEl.style.display = '';
+}
+
+function uc4Reset() {
+    // Render last run card before clearing (if a gather was done)
+    if (uc4LastRunData && document.getElementById('uc4Results').style.display !== 'none') {
+        var d = uc4LastRunData;
+        var riskColor = d.risk_level === 'LOW' ? '#16a34a' : d.risk_level === 'MEDIUM' ? '#d97706' : '#dc2626';
+        var riskBg    = d.risk_level === 'LOW' ? '#dcfce7' : d.risk_level === 'MEDIUM' ? '#fef3c7' : '#fee2e2';
+        var decLabel  = d.decision === 'auto' ? 'Auto (LOW risk)' : d.decision === 'approved' ? 'Approved' : d.decision === 'rejected' ? 'Rejected' : 'Pending';
+        var decColor  = (d.decision === 'approved' || d.decision === 'auto') ? '#16a34a' : d.decision === 'rejected' ? '#dc2626' : '#94a3b8';
+        var header = '<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid #e2e8f0;">'
+            + '<div><div style="font-size:0.72em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;">Part</div>'
+            + '<strong style="font-size:0.95em;">' + (d.part_number || '—') + '</strong>'
+            + (d.part_name ? '<span style="color:#475569;font-size:0.85em;"> — ' + d.part_name + '</span>' : '') + '</div>'
+            + '<div><div style="font-size:0.72em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;">Quantity</div>'
+            + '<strong style="font-size:0.95em;">' + (d.quantity || '—') + '</strong></div>'
+            + '<div><div style="font-size:0.72em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;">Risk</div>'
+            + '<span style="display:inline-block;padding:2px 10px;border-radius:12px;font-weight:700;font-size:0.88em;background:' + riskBg + ';color:' + riskColor + ';">' + (d.risk_level || '—') + '</span></div>'
+            + '<div><div style="font-size:0.72em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;">Decision</div>'
+            + '<strong style="font-size:0.95em;color:' + decColor + ';">' + decLabel + '</strong></div>'
+            + '<div style="margin-left:auto;"><div style="font-size:0.72em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;">Run at</div>'
+            + '<span style="font-size:0.82em;color:#64748b;">' + (d.ts || '') + '</span></div>'
+            + '</div>';
+        var trace = '<div style="font-size:0.78em;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.4px;margin-bottom:6px;">ReAct Loop</div>'
+            + '<div style="font-family:monospace;background:#f1f5f9;border-radius:6px;padding:10px 12px;max-height:280px;overflow-y:auto;">'
+            + _renderReactTrace(d.steps) + '</div>';
+        document.getElementById('uc4LastRunCard').innerHTML = header + trace;
+        document.getElementById('uc4LastRun').style.display = '';
+    }
+    uc4SessionId = '';
+    document.getElementById('uc4PartNum').value = '';
+    document.getElementById('uc4Quantity').value = '10';
+    document.getElementById('uc4Results').style.display = 'none';
+    document.getElementById('uc4ResultBanner').style.display = 'none';
+    document.getElementById('uc4GatherError').style.display = 'none';
+    document.getElementById('uc4GatherBtn').disabled = false;
+    document.getElementById('uc4GatherBtn').textContent = 'Gather & Assess';
+    uc4LoadParts();
+}
+
+// ── MCP Stack Logs ──────────────────────────────────────────────────────────
+var _mcpActiveTab = 'gw';
+
+function posDashTab(tab) { /* single tab — no-op */ }
+
+function mcpLogsTab(tab) {
+    _mcpActiveTab = tab;
+    ['gw','srv','svc'].forEach(function(t) {
+        document.getElementById('mcpTab' + t.charAt(0).toUpperCase() + t.slice(1)).style.display = (t === tab) ? '' : 'none';
+        var btn = document.getElementById('mcpTabBtn' + t.charAt(0).toUpperCase() + t.slice(1));
+        btn.style.background = (t === tab) ? '#0e7490' : '#475569';
+    });
+}
+
+function mcpLogsRefresh() {
+    _mcpFetchGw();
+    _mcpFetchSrv();
+    _mcpFetchSvc();
+}
+
+function _mcpFmt(obj) {
+    return JSON.stringify(obj, null, 2);
+}
+
+function _mcpFetchGw() {
+    var el = document.getElementById('mcpGwLog');
+    el.textContent = 'Fetching...';
+    fetch('/api/mcp/logs/gateway')
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.ok) { el.textContent = 'Error: ' + (d.error || 'unknown'); return; }
+            var out = '';
+            if (d.health)  out += '── /health ──────────────────────────────\n' + _mcpFmt(d.health)  + '\n\n';
+            if (d.metrics) out += '── /metrics ─────────────────────────────\n' + _mcpFmt(d.metrics) + '\n\n';
+            if (d.audit)   out += '── /audit ───────────────────────────────\n' + _mcpFmt(d.audit)   + '\n';
+            el.textContent = out || '(empty response)';
+        })
+        .catch(function(e) { el.textContent = 'Network error: ' + e.message; });
+}
+
+function _mcpFetchSrv() {
+    var el = document.getElementById('mcpSrvLog');
+    el.textContent = 'Fetching...';
+    fetch('/api/mcp/logs/server')
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.ok) { el.textContent = 'Error: ' + (d.error || 'unknown'); return; }
+            el.textContent = '── /health ──────────────────────────────\n' + _mcpFmt(d.health);
+        })
+        .catch(function(e) { el.textContent = 'Network error: ' + e.message; });
+}
+
+function _mcpFetchSvc() {
+    var el = document.getElementById('mcpSvcLog');
+    el.textContent = 'Fetching...';
+    fetch('/api/mcp/logs/services')
+        .then(function(r) { return r.json(); })
+        .then(function(d) {
+            if (!d.ok) { el.textContent = 'Error: ' + (d.error || 'unknown'); return; }
+            var out = '';
+            Object.entries(d.services || {}).forEach(function(kv) {
+                out += '── ' + kv[0] + ' /health ──────────────────────\n' + _mcpFmt(kv[1]) + '\n\n';
+            });
+            el.textContent = out || '(empty)';
+        })
+        .catch(function(e) { el.textContent = 'Network error: ' + e.message; });
+}
+
+function uc3ShowResult(success, changeResult, reason) {
+    document.getElementById('uc3HitlPanel').style.display = 'none';
+    var resultEl = document.getElementById('uc3ResultBanner');
+    var color = success ? '#16a34a' : '#dc2626';
+    var bg    = success ? '#dcfce7' : '#fee2e2';
+    var icon  = success ? '✓' : '✗';
+    var label = '';
+    if (reason === 'auto')     label = 'Supplier changed automatically (LOW risk)';
+    else if (reason === 'approved') label = 'Supplier change approved and applied';
+    else if (reason === 'rejected') label = 'Change rejected — no supplier update made';
+    else label = success ? 'Change applied' : 'Change not applied';
+
+    var detail = '';
+    if (changeResult && typeof changeResult === 'object') {
+        var msg = changeResult.message || changeResult.msg || changeResult.status || '';
+        if (msg) {
+            var safeMsg = String(msg).replace(/[&<>"']/g, function(ch) {
+                return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[ch];
+            });
+            detail = '<div style="margin-top:8px;font-size:0.9em;color:inherit;opacity:0.9;">' + safeMsg + '</div>';
+        }
+    }
+
+    resultEl.innerHTML = '<div style="padding:16px 20px;border-radius:10px;background:' + bg + ';border:2px solid ' + color + ';color:' + color + ';font-weight:700;font-size:1.05em;">'
+        + icon + ' ' + label + detail + '</div>';
+    resultEl.style.display = '';
+}
+
+posLoadAdServer();
+</script>
+
+</body>
+</html>

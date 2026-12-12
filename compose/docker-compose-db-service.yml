@@ -1,0 +1,35 @@
+name: bend-dbsvc
+
+services:
+  # MariaDB Database Engine
+  db-service:
+    image: mariadb:10.11
+    container_name: ${DB_CONTAINER_NAME}
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${DB_NAME}
+      MYSQL_USER: ${DB_APP_USER}
+      MYSQL_PASSWORD: ${DB_APP_PASSWORD}
+    ports:
+      - "${DB_HOST_PORT}:${DB_INTERNAL_PORT}"
+    volumes:
+      - cc_mariadb_data:/var/lib/mysql
+      - ../schema/init.sql:/docker-entrypoint-initdb.d/init.sql
+    networks:
+      - cc-services-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysql", "-h", "localhost", "-u", "root", "-p${DB_ROOT_PASSWORD}", "-e", "SELECT 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  cc_mariadb_data:
+    driver: local
+
+networks:
+  cc-services-net:
+    name: ${CC_NETWORK_NAME}
+    external: true

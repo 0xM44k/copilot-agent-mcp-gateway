@@ -1,0 +1,71 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+# Install system dependencies including LDAP tools
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    apt-utils \
+    curl \
+    wget \
+    net-tools \
+    iputils-ping \
+    traceroute \
+    dnsutils \
+    telnet \
+    netcat-openbsd \
+    bzip2 \
+    zip \
+    unzip \
+    gzip \
+    tar \
+    mariadb-client \
+    docker.io \
+    docker-compose \
+    procps \
+    htop \
+    nano \
+    vim \
+    tree \
+    rsync \
+    sudo \
+    ldap-utils \
+    libldap2-dev \
+    libsasl2-dev \
+    libssl-dev \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Add user to docker group (for Docker daemon access)
+RUN groupadd -f docker && usermod -aG docker root
+
+# Install Python dependencies
+RUN pip install --no-cache-dir \
+    flask flask-cors gunicorn \
+    PyMySQL PyJWT bcrypt \
+    python-dotenv requests colorama \
+    ldap3 pyasn1 pyasn1-modules
+
+# Copy application code and db module
+COPY BEnd_Services/bend_cli_app.py app.py
+COPY BEnd_Services/db_connection.py db_connection.py
+
+# Create common directories
+RUN mkdir -p templates && \
+    mkdir -p /app/Downloads && \
+    mkdir -p /app/Documents && \
+    mkdir -p /app/Desktop && \
+    mkdir -p /app/Projects && \
+    mkdir -p /app/scripts && \
+    mkdir -p /app/scripts/ldap/output && \
+    mkdir -p /app/scripts/ldap/logs && \
+    mkdir -p /app/logs && \
+    mkdir -p /app/temp
+
+ENV PYTHONPATH=/app
+ENV FLASK_APP=app.py
+EXPOSE 8081
+
+HEALTHCHECK --interval=30s --timeout=15s --start-period=30s --retries=5 \
+    CMD curl -f http://localhost:8081/health || exit 1
+
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-8081} --workers 4 --timeout 120 app:app"]

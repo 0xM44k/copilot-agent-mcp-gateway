@@ -1,0 +1,92 @@
+{
+    "zeroid": {
+        "base_url": "https://localhost:8543",
+        "token_url": "https://localhost:8543/realms/yellowhole/protocol/openid-connect/token",
+        "jwks_url": "https://localhost:8543/realms/yellowhole/protocol/openid-connect/certs",
+        "issuer": "https://localhost:8543/realms/yellowhole",
+        "trust_domain": "yellowholeorg.com"
+    },
+    "gateway": {
+        "port": 8090,
+        "api_key": "cc_gw_sk_yellowhole_2026",
+        "audience": "mcp-gateway",
+        "replicas": 1,
+        "_replicas_note": "Set to 1 for PoC single-instance; increase to 3 for production load-balanced deployment behind nginx"
+    },
+    "store": {
+        "type": "mariadb",
+        "host": "127.0.0.1",
+        "port": 3307,
+        "database": "mcp_store",
+        "user": "mcp_gateway",
+        "password": "mcp_gw_pass_2026",
+        "connect_retries": 1,
+        "connect_retry_interval_s": 0
+    },
+    "mcp_servers": {
+        "mcp-server": {
+            "url": "http://localhost:8100",
+            "tools": [
+                "get_part",
+                "change_supplier",
+                "get_supplier_options",
+                "reorder",
+                "get_qualified_suppliers",
+                "get_where_used",
+                "assess_supplier_change_risk",
+                "get_inventory",
+                "get_dependencies",
+                "assess_reorder_risk"
+            ]
+        }
+    },
+    "tool_routes": {
+        "get_part":                     "mcp-api",
+        "change_supplier":              "mcp-api",
+        "get_supplier_options":         "mcp-api",
+        "reorder":                      "mcp-api",
+        "get_qualified_suppliers":      "mcp-db",
+        "get_where_used":               "mcp-db",
+        "assess_supplier_change_risk":  "mcp-db",
+        "get_inventory":                "mcp-db",
+        "get_dependencies":             "mcp-db",
+        "assess_reorder_risk":          "mcp-db"
+    },
+    "tool_schemas": [
+        {"name": "get_part",                     "type": "read",  "uc": "UC3"},
+        {"name": "change_supplier",              "type": "write", "uc": "UC3"},
+        {"name": "get_qualified_suppliers",      "type": "read",  "uc": "UC3"},
+        {"name": "get_where_used",               "type": "read",  "uc": "UC3"},
+        {"name": "assess_supplier_change_risk",  "type": "read",  "uc": "UC3"},
+        {"name": "get_inventory",                "type": "read",  "uc": "UC4"},
+        {"name": "get_dependencies",             "type": "read",  "uc": "UC4"},
+        {"name": "assess_reorder_risk",          "type": "read",  "uc": "UC4"},
+        {"name": "get_supplier_options",         "type": "read",  "uc": "UC4"},
+        {"name": "reorder",                      "type": "write", "uc": "UC4"}
+    ],
+    "tls": {
+        "ca_cert": "SaaSAppW/certs/ca.crt"
+    },
+    "request_states": [
+        {"name": "S1_VALIDATE",    "role": "Security Enforcer",    "handler": "stub_s1_validate",    "enabled": true, "gateway_audience": "mcp-gateway", "verify_signature": true},
+        {"name": "S2_IDENTIFY",    "role": "Identity Broker",      "handler": "stub_s2_identify",    "enabled": true},
+        {"name": "S3_RATE_CHECK",  "role": "Rate Limiter",         "handler": "stub_s3_rate_check",  "enabled": true, "requests_per_minute": 60},
+        {"name": "S4_BUDGET_CHECK","role": "Budget Enforcer",      "handler": "stub_s4_budget_check","enabled": true, "max_tokens_per_agent": 100000, "downgrade_threshold": 0.8, "downgrade_model": "haiku"},
+        {"name": "S5_CIRCUIT_CHECK","role": "Circuit Breaker",     "handler": "stub_s5_circuit_check","enabled": true, "max_consecutive": 50, "window_seconds": 60},
+        {"name": "S6_ANOMALY_SCAN","role": "Anomaly Detector",     "handler": "stub_s6_anomaly_scan","enabled": true, "mode": "rule_based", "threshold": 0.7},
+        {"name": "S7_DISCOVER",    "role": "Service Discovery",    "handler": "stub_s7_discover",    "enabled": true},
+        {"name": "S8_EXCHANGE",    "role": "Token Exchange",       "handler": "stub_s8_exchange",    "enabled": true, "scope_attenuation": true},
+        {"name": "S9_FORWARD",     "role": "Reverse Proxy",        "handler": "stub_s9_forward",     "enabled": true, "timeout_s": 15},
+        {"name": "S10_METER",      "role": "Billing Meter",        "handler": "stub_s10_meter",      "enabled": true},
+        {"name": "S11_LOG",        "role": "Audit Logger",         "handler": "stub_s11_log",        "enabled": true},
+        {"name": "S12_COMPLY",     "role": "Compliance Reporter",  "handler": "stub_s12_comply",     "enabled": true}
+    ],
+    "housekeep_states": [
+        {"name": "H1_SYNC_AGENTS", "role": "Agent Sync",     "handler": "stub_h1_sync_agents", "enabled": true},
+        {"name": "H2_SYNC_TOKENS", "role": "Token Refresh",  "handler": "stub_h2_sync_tokens", "enabled": true},
+        {"name": "H3_HEARTBEAT",   "role": "Server Heartbeat","handler": "stub_h3_heartbeat",  "enabled": true},
+        {"name": "H4_CLEANUP",     "role": "Data Cleanup",   "handler": "stub_h4_cleanup",     "enabled": true},
+        {"name": "H5_CONFIG_CHECK","role": "Config Reload",  "handler": "stub_h5_config_check","enabled": true}
+    ],
+    "housekeep_interval_s": 30
+}

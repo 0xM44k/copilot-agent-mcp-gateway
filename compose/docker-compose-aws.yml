@@ -1,0 +1,33 @@
+name: bend-aws
+
+services:
+  # AWS Service (boto3 container)
+  aws-service:
+    build:
+      context: ..
+      dockerfile: dockerfiles/Dockerfile.aws-service
+    container_name: BEnd_AWS_Svcs
+    environment:
+      - PORT=9486
+      - JWT_SECRET=${JWT_SECRET:-cloud-connector-secret-key-2024}
+      - AWS_DEFAULT_REGION=${AWS_DEFAULT_REGION:-us-east-1}
+      - DEFAULT_BUCKET=${DEFAULT_BUCKET:-agsstagingbucket}
+      - AWS_CREDENTIALS_FILE=/app/credentials
+      - TRUSTED_HOSTS=${TRUSTED_HOSTS}
+    volumes:
+      - ${AWS_CREDENTIALS_PATH:-../aws_s3/credentials}:/app/credentials:ro
+    ports:
+      - "9486:9486"
+    networks:
+      - cc-services-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9486/health"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+
+networks:
+  cc-services-net:
+    external: true

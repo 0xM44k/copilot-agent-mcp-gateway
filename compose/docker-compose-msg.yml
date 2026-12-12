@@ -1,0 +1,27 @@
+name: bend-msg
+
+services:
+  msg-service:
+    build:
+      context: ..
+      dockerfile: dockerfiles/Dockerfile.msg-service
+    container_name: ${MSG_CONTAINER_NAME}
+    environment:
+      - PORT=${MSG_INTERNAL_PORT}
+      - TRUSTED_HOSTS=${TRUSTED_HOSTS}
+      - DEBUG=false
+    ports:
+      - "${MSG_HOST_PORT}:${MSG_INTERNAL_PORT}"
+    networks:
+      - cc-services-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${MSG_INTERNAL_PORT}/health"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+
+networks:
+  cc-services-net:
+    external: true

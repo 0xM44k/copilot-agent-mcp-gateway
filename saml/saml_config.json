@@ -1,0 +1,25 @@
+{
+  "sp": {
+    "entity_id": "cloudconnector-saml-sp",
+    "acs_url": "https://localhost:5090/api/saml/acs",
+    "slo_url": "https://localhost:5090/api/saml/slo"
+  },
+  "idp": {
+    "certificate_file": "idp_certificate.pem",
+    "name_id_format": "urn:oasis:names:tc:SAML:1.1:nameid-format:unspecified"
+  },
+  "attribute_mapping": {
+    "username": "username",
+    "email": "email",
+    "firstName": "first_name",
+    "lastName": "last_name",
+    "memberOf": "groups"
+  },
+  "group_service_mapping": {
+    "CC_API": "API",
+    "CC_CMD": "CMD",
+    "CC_DB": "DB",
+    "CC_FILE": "FILE",
+    "CC_MSG": "MSG"
+  }
+}

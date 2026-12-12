@@ -1,0 +1,33 @@
+name: bend-file
+
+services:
+  file-service:
+    build:
+      context: ..
+      dockerfile: dockerfiles/Dockerfile.file-service
+    container_name: ${FILE_CONTAINER_NAME}
+    environment:
+      - PORT=${FILE_INTERNAL_PORT}
+      - TRUSTED_HOSTS=${TRUSTED_HOSTS}
+      - FILE_STORAGE_DIR=/data/file_storage
+      - DEBUG=false
+    ports:
+      - "${FILE_HOST_PORT}:${FILE_INTERNAL_PORT}"
+    volumes:
+      - cc_file_storage:/data/file_storage
+    networks:
+      - cc-services-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${FILE_INTERNAL_PORT}/health"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  cc_file_storage:
+
+networks:
+  cc-services-net:
+    external: true

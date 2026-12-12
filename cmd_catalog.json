@@ -1,0 +1,190 @@
+[
+    {
+        "id": "hostname",
+        "name": "Hostname",
+        "category": "System",
+        "description": "Show container hostname",
+        "command": "hostname",
+        "args": false
+    },
+    {
+        "id": "uname",
+        "name": "System Info",
+        "category": "System",
+        "description": "Show kernel and OS info",
+        "command": "uname -a",
+        "args": false
+    },
+    {
+        "id": "uptime",
+        "name": "Uptime",
+        "category": "System",
+        "description": "Show how long the container has been running",
+        "command": "uptime",
+        "args": false
+    },
+    {
+        "id": "ps",
+        "name": "Process List",
+        "category": "System",
+        "description": "List running processes",
+        "command": "ps aux",
+        "args": false
+    },
+    {
+        "id": "df",
+        "name": "Disk Usage",
+        "category": "System",
+        "description": "Show filesystem disk space usage",
+        "command": "df -h",
+        "args": false
+    },
+    {
+        "id": "free",
+        "name": "Memory Usage",
+        "category": "System",
+        "description": "Show memory usage",
+        "command": "free -h",
+        "args": false
+    },
+    {
+        "id": "env",
+        "name": "Environment Vars",
+        "category": "System",
+        "description": "Show environment variables (secrets masked)",
+        "command": "env | grep -v -i password | grep -v -i secret | grep -v -i token | sort",
+        "args": false
+    },
+    {
+        "id": "whoami",
+        "name": "Current User",
+        "category": "System",
+        "description": "Show current user and groups",
+        "command": "id",
+        "args": false
+    },
+    {
+        "id": "ifconfig",
+        "name": "Network Interfaces",
+        "category": "Network",
+        "description": "Show network configuration",
+        "command": "ip addr show",
+        "args": false
+    },
+    {
+        "id": "netstat",
+        "name": "Listening Ports",
+        "category": "Network",
+        "description": "Show listening TCP ports",
+        "command": "netstat -tlnp 2>/dev/null || ss -tlnp",
+        "args": false
+    },
+    {
+        "id": "dns_lookup",
+        "name": "DNS Lookup",
+        "category": "Network",
+        "description": "Resolve a hostname via DNS",
+        "command": "nslookup",
+        "args": true,
+        "args_label": "Hostname",
+        "args_example": "mariadb"
+    },
+    {
+        "id": "ping",
+        "name": "Ping Host",
+        "category": "Network",
+        "description": "Ping a host (3 packets)",
+        "command": "ping -c 3",
+        "args": true,
+        "args_label": "Host",
+        "args_example": "mariadb"
+    },
+    {
+        "id": "curl_get",
+        "name": "HTTP GET",
+        "category": "Network",
+        "description": "Fetch a URL with curl",
+        "command": "curl -sS -o /dev/null -w 'HTTP %{http_code} | %{time_total}s | %{size_download} bytes'",
+        "args": true,
+        "args_label": "URL",
+        "args_example": "http://rest-service:8010/health"
+    },
+    {
+        "id": "mysql_status",
+        "name": "MariaDB Status",
+        "category": "Database",
+        "description": "Check MariaDB connection and server status",
+        "command": "mysqladmin -h mariadb -u clouduser -pcloudpass status",
+        "args": false
+    },
+    {
+        "id": "mysql_databases",
+        "name": "List Databases",
+        "category": "Database",
+        "description": "Show all databases in MariaDB",
+        "command": "mysql -h mariadb -u clouduser -pcloudpass -e 'SHOW DATABASES;'",
+        "args": false
+    },
+    {
+        "id": "mysql_tables",
+        "name": "List Tables",
+        "category": "Database",
+        "description": "Show tables in cloud_connector_db",
+        "command": "mysql -h mariadb -u clouduser -pcloudpass cloud_connector_db -e 'SHOW TABLES;'",
+        "args": false
+    },
+    {
+        "id": "mysql_query",
+        "name": "Run SQL Query",
+        "category": "Database",
+        "description": "Execute a custom SQL query on cloud_connector_db",
+        "command": "mysql -h mariadb -u clouduser -pcloudpass cloud_connector_db -e",
+        "args": true,
+        "args_label": "SQL Query",
+        "args_example": "SELECT COUNT(*) AS user_count FROM users;"
+    },
+    {
+        "id": "ls_app",
+        "name": "List App Files",
+        "category": "Files",
+        "description": "List files in the /app directory",
+        "command": "ls -la /app/",
+        "args": false
+    },
+    {
+        "id": "ls_custom",
+        "name": "List Directory",
+        "category": "Files",
+        "description": "List contents of a specific directory",
+        "command": "ls -la",
+        "args": true,
+        "args_label": "Path",
+        "args_example": "/app/scripts/"
+    },
+    {
+        "id": "cat_file",
+        "name": "View File",
+        "category": "Files",
+        "description": "Display contents of a file (first 100 lines)",
+        "command": "head -100",
+        "args": true,
+        "args_label": "File Path",
+        "args_example": "/app/app.py"
+    },
+    {
+        "id": "pip_list",
+        "name": "Python Packages",
+        "category": "Python",
+        "description": "List installed Python packages",
+        "command": "pip list --format=columns 2>/dev/null",
+        "args": false
+    },
+    {
+        "id": "python_version",
+        "name": "Python Version",
+        "category": "Python",
+        "description": "Show Python version and path",
+        "command": "python --version && which python",
+        "args": false
+    }
+]

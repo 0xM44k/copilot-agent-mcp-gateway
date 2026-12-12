@@ -1,0 +1,35 @@
+name: bend-cli
+
+services:
+  # Command Line Service
+  cli-service:
+    build:
+      context: ..
+      dockerfile: dockerfiles/Dockerfile.cli-service
+    container_name: ${CLI_CONTAINER_NAME}
+    environment:
+      - DB_HOST=${DB_DOCKER_HOST}
+      - DB_PORT=${DB_INTERNAL_PORT}
+      - DB_USER=${DB_APP_USER}
+      - DB_PASSWORD=${DB_APP_PASSWORD}
+      - DB_NAME=${DB_NAME}
+      - PORT=${CLI_INTERNAL_PORT}
+      - TRUSTED_HOSTS=${TRUSTED_HOSTS}
+      - DEBUG=false
+    ports:
+      - "${CLI_HOST_PORT}:${CLI_INTERNAL_PORT}"
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+    networks:
+      - cc-services-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:${CLI_INTERNAL_PORT}/health"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 30s
+
+networks:
+  cc-services-net:
+    external: true

@@ -1,0 +1,24 @@
+FROM python:3.11-slim
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y curl && rm -rf /var/lib/apt/lists/*
+
+# Install Python dependencies
+RUN pip install --no-cache-dir \
+    flask flask-cors gunicorn \
+    PyMySQL PyJWT bcrypt \
+    python-dotenv requests colorama
+
+# Copy application code and db module
+COPY BEnd_Services/bend_api_app.py app.py
+COPY BEnd_Services/db_connection.py db_connection.py
+
+ENV PYTHONPATH=/app
+ENV FLASK_APP=app.py
+EXPOSE 8393
+
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:8393/health || exit 1
+
+CMD ["sh", "-c", "gunicorn --bind 0.0.0.0:${PORT:-8393} --workers 4 --timeout 120 app:app"]

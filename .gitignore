@@ -1,0 +1,48 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+*.egg-info/
+
+# Local secrets & environment configuration
+init.json
+.ad_config.json
+.env
+compose/.env
+aws_s3/
+*.key
+*.key.pem
+*private*
+cc-docker-dashboard.crt
+keycloak/certs/*.pem
+SaaSAppW/certs/*.pem
+SaaSAppW/certs/ca.crt
+SaaSAppW/certs/*.srl
+saml/idp_metadata.xml
+saml/*.pem
+
+# Runtime logs, PIDs & transient state
+runtime/
+file_storage/
+*.log
+*.pid
+
+# Generated evidence runs & temporary artifacts
+evidence/
+publication_evidence_run_*/
+publication_evidence_live/results/
+publication_evidence_live/logs/
+publication_evidence_live/screenshots/
+SaaSAppW/static/_evidence*
+*.HISTORY.md
+*.SESSIONS.md
+
+# OS / Editor / browser junk
+.DS_Store
+Thumbs.db
+*Zone.Identifier*
+.vscode/
+.idea/

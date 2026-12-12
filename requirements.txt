@@ -1,0 +1,13 @@
+# Runtime packages imported by the dashboard, gateway, backend services, and MCP layer.
+# Doc generators (weasyprint, selenium) and the test runner (pytest) are not included.
+
+flask>=2.0.0
+gunicorn>=21.0.0
+PyMySQL>=1.0.0
+requests>=2.28.0
+PyJWT>=2.0.0
+cryptography>=41.0.0
+ldap3>=2.9
+Flask-CORS>=4.0.0
+bcrypt>=4.0.0
+boto3>=1.28.0

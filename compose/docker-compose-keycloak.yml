@@ -1,0 +1,35 @@
+services:
+  keycloak:
+    image: quay.io/keycloak/keycloak:latest
+    container_name: KeyCloak_IDP
+    # Port 8443 (mapped to host 8543) = HTTPS only. Plain http:// on that port
+    # causes ERR_CONNECTION_RESET in browsers. Port 8080 (mapped to host 8544)
+    # = optional cleartext HTTP for local .well-known checks without TLS.
+    command:
+      - start-dev
+      - --http-enabled=true
+      - --http-port=8080
+      - --https-port=8443
+      - --https-certificate-file=/opt/keycloak/conf/server.crt.pem
+      - --https-certificate-key-file=/opt/keycloak/conf/server.key.pem
+      - --hostname=${KEYCLOAK_PUBLIC_HOST:-127.0.0.1}
+      - --hostname-strict=false
+    environment:
+      KEYCLOAK_ADMIN: admin
+      KEYCLOAK_ADMIN_PASSWORD: s3cure_p@ssw0rd
+      KC_HEALTH_ENABLED: "true"
+      KC_HTTP_MANAGEMENT_SCHEME: http
+      KC_METRICS_ENABLED: "true"
+    ports:
+      - "8543:8443"
+      - "8544:8080"
+    volumes:
+      - ../keycloak/certs/server.crt.pem:/opt/keycloak/conf/server.crt.pem:ro
+      - ../keycloak/certs/server.key.pem:/opt/keycloak/conf/server.key.pem:ro
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9000 && printf \"GET /health/ready HTTP/1.1\\r\\nHost: localhost\\r\\nConnection: close\\r\\n\\r\\n\" >&3 && grep -q \"HTTP/1.1 200\" <&3'"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+      start_period: 60s

@@ -1,0 +1,53 @@
+name: cc-gateway
+
+services:
+  cc-gateway-engine:
+    build:
+      context: ..
+      dockerfile: dockerfiles/Dockerfile.gateway-engine
+    environment:
+      - GW_API_URL=http://${API_DOCKER_HOST}:${API_INTERNAL_PORT}
+      - GW_CLI_URL=http://${CLI_DOCKER_HOST}:${CLI_INTERNAL_PORT}
+      - GW_DB_HOST=${DB_DOCKER_HOST}
+      - GW_DB_PORT=${DB_INTERNAL_PORT}
+      - GW_DB_USER=root
+      - GW_DB_PASSWORD=${DB_ROOT_PASSWORD}
+      - GW_DB_NAME=${DB_NAME}
+      - GW_FILE_URL=http://${FILE_DOCKER_HOST}:${FILE_INTERNAL_PORT}
+      - GW_MSG_URL=http://${MSG_DOCKER_HOST}:${MSG_INTERNAL_PORT}
+      - GW_AWS_URL=http://${AWS_DOCKER_HOST}:${AWS_INTERNAL_PORT}
+      - GW_SSO_SECRET=${GW_SSO_SECRET}
+    networks:
+      - cc-services-net
+    restart: unless-stopped
+    deploy:
+      replicas: ${GW_REPLICAS}
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:${GW_INTERNAL_PORT}/health"]
+      interval: 30s
+      timeout: 15s
+      retries: 5
+      start_period: 10s
+
+  cc-gateway-lb:
+    image: ${GW_LB_IMAGE}
+    container_name: ${GW_CONTAINER_NAME}
+    ports:
+      - "${GW_HOST_PORT}:${GW_INTERNAL_PORT}"
+    volumes:
+      - ../gateway_engine/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - cc-services-net
+    depends_on:
+      cc-gateway-engine:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "curl", "-sf", "http://localhost:${GW_INTERNAL_PORT}/lb-status"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+
+networks:
+  cc-services-net:
+    external: true

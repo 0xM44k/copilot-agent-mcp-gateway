@@ -1,0 +1,196 @@
+{
+  "_comment": "EXAMPLE config \u2014 copy to init.json and fill secrets locally. Do not commit real passwords/client secrets. cloud_connector_db.database should be cloud_connector_verify for publication evidence; lab demo data remains in cloud_connector_db. Supply Keycloak URL/creds, DB password, LLM (Ollama) URL/model, and STS cert/key paths.",
+  "trust_domain": "yellowholeorg.com",
+  "spiffe_prefix": "spiffe://yellowholeorg.com/cloudconnector-poc/agent/",
+  "agents": {
+    "saasappw-agent": {
+      "spiffe_uri": "spiffe://yellowholeorg.com/cloudconnector-poc/agent/saasappw-agent",
+      "cert": "SaaSAppW/certs/saasappw_agent.cert.pem",
+      "key": "SaaSAppW/certs/saasappw_agent.key.pem",
+      "role": "CopilotAgent copilot \u2014 OBO agent for browser users"
+    },
+    "supplier-change-agent": {
+      "spiffe_uri": "spiffe://yellowholeorg.com/cloudconnector-poc/agent/supplier-change-agent",
+      "cert": "SaaSAppW/certs/supplier_change_agent.cert.pem",
+      "key": "SaaSAppW/certs/supplier_change_agent.key.pem",
+      "role": "UC3 supplier change agent (TCAW / CLI)"
+    },
+    "cc-autonomous-agent": {
+      "spiffe_uri": "spiffe://yellowholeorg.com/cloudconnector-poc/agent/cc-autonomous-agent",
+      "cert": "SaaSAppW/certs/cc_autonomous_agent.cert.pem",
+      "key": "SaaSAppW/certs/cc_autonomous_agent.key.pem",
+      "role": "Autonomous scheduled agent (no OBO user)"
+    }
+  },
+  "mcp_gateway": {
+    "base_url": "http://localhost:8090",
+    "port": 8090,
+    "config": "mcp_gateway/cc_gateway_config.json"
+  },
+  "mcp_server": {
+    "base_url": "http://localhost:8100",
+    "port": 8100
+  },
+  "mcp_db_service": {
+    "base_url": "http://localhost:8202",
+    "port": 8202
+  },
+  "mcp_api_service": {
+    "base_url": "http://localhost:8201",
+    "port": 8201
+  },
+  "mcp_store_db": {
+    "host": "127.0.0.1",
+    "port": 3307,
+    "database": "mcp_store",
+    "user": "mcp_gateway",
+    "password": "<SET_LOCALLY>"
+  },
+  "cloud_connector_db": {
+    "_comment": "Isolated publication/verify database. Lab demo data remains in cloud_connector_db.",
+    "host": "127.0.0.1",
+    "port": 3309,
+    "database": "cloud_connector_verify",
+    "user": "clouduser",
+    "password": "<SET_LOCALLY>",
+    "lab_database": "cloud_connector_db"
+  },
+  "zeroid_sts": {
+    "_comment": "Live PoC STS process (separate from SaaSAppW self-mint).",
+    "enabled": true,
+    "host": "127.0.0.1",
+    "port": 8693,
+    "base_url": "http://127.0.0.1:8693",
+    "token_url": "http://127.0.0.1:8693/token",
+    "issuer": "spiffe://yellowholeorg.com/cloudconnector-poc/sts",
+    "audience": "mcp-gateway",
+    "token_ttl_seconds": 300,
+    "cert": "SaaSAppW/certs/zeroid_sts.cert.pem",
+    "key": "SaaSAppW/certs/zeroid_sts.key.pem"
+  },
+  "keycloak": {
+    "base_url": "https://localhost:8543",
+    "realm": "yellowhole",
+    "client_id": "cloudconnector-dashboard",
+    "client_secret": "<SET_LOCALLY>",
+    "admin_user": "admin",
+    "admin_password": "<SET_LOCALLY>",
+    "token_url": "https://localhost:8543/realms/yellowhole/protocol/openid-connect/token",
+    "jwks_url": "https://localhost:8543/realms/yellowhole/protocol/openid-connect/certs",
+    "issuer": "https://localhost:8543/realms/yellowhole",
+    "container": "KeyCloak_IDP",
+    "port": 8543
+  },
+  "active_directory": {
+    "server": "192.168.8.48",
+    "port": 389,
+    "domain": "yellowhole.com",
+    "base_dn": "DC=yellowhole,DC=com",
+    "bind_user": "Administrator",
+    "bind_password": "<SET_LOCALLY>",
+    "use_ssl": false,
+    "group_service_map": {
+      "SVC_API_Users": "API",
+      "SVC_CMD_Users": "CMD",
+      "SVC_DB_Users": "DB",
+      "SVC_FILE_Users": "FILE",
+      "SVC_MSG_Users": "MSG",
+      "SVC_AWS_Users": "AWS"
+    }
+  },
+  "bend_services": {
+    "rest_api": {
+      "container": "BEnd_API_Svcs",
+      "base_url": "http://localhost:9393",
+      "port": 9393,
+      "label": "REST API Service"
+    },
+    "cmdline": {
+      "container": "BEnd_CmdLine_Svcs",
+      "base_url": "http://localhost:9083",
+      "port": 9083,
+      "label": "CmdLine Service"
+    },
+    "msg_queue": {
+      "container": "BEnd_Msg_Svcs",
+      "base_url": "http://localhost:9085",
+      "port": 9085,
+      "label": "Message Queue Service"
+    },
+    "file_storage": {
+      "container": "BEnd_File_Svcs",
+      "base_url": "http://localhost:9088",
+      "port": 9088,
+      "label": "File Storage Service"
+    },
+    "aws": {
+      "container": "BEnd_AWS_Svcs",
+      "base_url": "http://localhost:9486",
+      "port": 9486,
+      "label": "AWS Cloud Service"
+    }
+  },
+  "saasappw": {
+    "host": "0.0.0.0",
+    "port": 5080,
+    "protocol": "https",
+    "tls_cert": "cc-docker-dashboard.crt",
+    "tls_key": "cc-docker-dashboard.key",
+    "status_file": "runtime/status/saasappw.status"
+  },
+  "llm": {
+    "_comment": "Evolution Architecture \u00a79 \u2014 real ReAct LLM client (Ollama local).",
+    "enabled": true,
+    "provider": "ollama",
+    "ollama_url": "http://127.0.0.1:11434",
+    "model": "llama3.2:latest",
+    "num_ctx": 512,
+    "num_predict": 180,
+    "keep_alive": "0"
+  },
+  "timing": {
+    "repeat_samples": 1,
+    "_comment": "Harness repeats selected gather calls for variability evidence"
+  },
+  "ca": {
+    "root_cert": "SaaSAppW/certs/ca.crt",
+    "_note": "Copy RootCA/ca.crt here for TLS verification of KC calls"
+  },
+  "local_auth": {
+    "_comment": "Users bypassing Keycloak \u2014 local HS256 JWT issued instead. Username format: firstname.lastname.local",
+    "jwt_secret": "<SET_LOCALLY>",
+    "jwt_ttl_hours": 24,
+    "users": {
+      "james.rose.local": {
+        "password": "<SET_LOCALLY>",
+        "email": "james.rose@yellowholeorg.com",
+        "groups": [
+          "cc-api",
+          "cc-cmd",
+          "cc-db",
+          "cc-file",
+          "cc-msg"
+        ]
+      },
+      "clyde.hill.local": {
+        "password": "<SET_LOCALLY>",
+        "email": "clyde.hill@yellowholeorg.com",
+        "groups": [
+          "cc-api",
+          "cc-cmd",
+          "cc-db",
+          "cc-file",
+          "cc-msg"
+        ]
+      }
+    }
+  },
+  "_howto": {
+    "1_copy": "cp init.json.example init.json",
+    "2_secrets": "Fill keycloak.client_secret, admin_password, local_auth passwords, mcp_store_db.password, AD bind_password",
+    "3_db": "Ensure MariaDB cloud_connector_verify exists on :3309; start-all.sh defaults DB_NAME to cloud_connector_verify",
+    "4_llm": "Install Ollama; pull model named in llm.model; set llm.enabled=true",
+    "5_sts": "Place STS cert/key under SaaSAppW/certs/; private keys stay local (excluded from source ZIP)",
+    "6_run": "CC_RUN_ID=... CC_EVID_ROOT=publication_evidence_run_... python publication_evidence_live/scripts/run_live_verification.py"
+  }
+}

@@ -1,0 +1,19 @@
+[Unit]
+Description=CloudConnector PoC Dashboard — Docker container management UI (HTTPS :5090)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStartPre=/bin/sh -c 'fuser -k 5090/tcp 2>/dev/null; sleep 1; rm -f /path/to/copilot-agent-mcp-gateway/runtime/pids/dashboard.pid; true'
+ExecStart=/usr/bin/sg docker -c "python3 /path/to/copilot-agent-mcp-gateway/app.py"
+WorkingDirectory=/path/to/copilot-agent-mcp-gateway
+Restart=on-failure
+RestartSec=15
+StartLimitIntervalSec=120
+StartLimitBurst=3
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=default.target
